@@ -1,0 +1,34 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/src/styles.css"><link rel="stylesheet" href="/src/auth.css"><link rel="stylesheet" href="/src/design-tokens.css"><link rel="stylesheet" href="/src/center.css"><title>QADAM · synthetic design review</title></head><body><div id="app"></div><script type="module">
+import { renderCenterDashboard } from '/src/center-dashboard.js';
+import { centerDay } from '/src/lib/center-workspace.js';
+import { exercises } from '/src/data/exercises.js';
+const params = new URLSearchParams(location.search);
+const role = params.get('role') === 'specialist' ? 'specialist' : 'admin';
+const count = [1, 50, 250].includes(Number(params.get('count'))) ? Number(params.get('count')) : 50;
+const day = centerDay(new Date());
+const names = ['Әли Нұрланұлы', 'Айғаным Қозбақарова', 'Мерей Әбдірахманқызы', 'Айсұлтан Қайратұлы'];
+const children = Array.from({length:count}, (_,i) => ({ id:`synthetic-${String(i+1).padStart(3,'0')}`, name:`Сынақ ${String(i+1).padStart(3,'0')} · ${names[i%names.length]}`, age:2+i%17, diagnosis:i%2?'ОНР':'Басқа / Другое', diagnosis_details:i%2?'':'Маманның ұзақ түсініктемесі · тест дерегі' }));
+const rows = {
+  children, center_students:children.map(c=>({child_id:c.id,active:true})),
+  center_staff:[{user_id:'staff',role:'specialist',full_name:'Тест маман',specialty:'Логопед'},{user_id:'admin',role:'admin',full_name:'Тест әкімші'}],
+  center_specialist_students:children.map(c=>({child_id:c.id,specialist_id:'staff',active:true})),
+  center_groups:[{id:'g1',name:'Сынақ тобы · Қазақша'},{id:'g2',name:'Индивидуальные занятия · пример'}],
+  center_group_students:children.map((c,i)=>({child_id:c.id,group_id:i%2?'g1':'g2'})),
+  specialist_assessments:children.filter((c,i)=>i%3===0).map(c=>({child_id:c.id,completed_at:`${day}T03:00:00Z`,specialist_name:'Тест маман',skill_levels:{imitation:2,communication:1}})),
+  center_sessions:[{id:'lesson-done',child_id:children[0].id,specialist_id:'staff',starts_at:`${day}T02:00:00Z`,status:'present',topic:'Совместное внимание',duration_minutes:30},...children.slice(0,3).map((c,i)=>({id:`lesson-${i}`,child_id:c.id,specialist_id:'staff',starts_at:`${day}T${String(7+i*2).padStart(2,'0')}:00:00Z`,status:'planned',topic:['Понимание речи','Игра по очереди','Мелкая моторика'][i],duration_minutes:45}))],
+  center_homework:children.slice(0,3).map((c,i)=>({id:`homework-${i}`,child_id:c.id,specialist_id:'staff',exercise_ids:['communication-01'],assigned_at:`${day}T02:00:00Z`,responses:i?{}:{'communication-01':{result:'done',at:`${day}T03:00:00Z`}}})),
+  center_guardians:children.map(c=>({child_id:c.id,full_name:'Тест ата-ана',phone_e164:'+77000000000'})),
+  center_monthly_payment_marks:children.map((c,i)=>({child_id:c.id,period_month:day.slice(0,7)+'-01',status:i%3?'paid':'unpaid'}))
+};
+window.designWrites=[];
+await renderCenterDashboard({app:document.querySelector('#app'),session:{access_token:'synthetic',user:{id:role==='admin'?'admin':'staff'}},membership:{center_id:'synthetic-center',center_name:'Даму логопедиялық орталығы',role,full_name:role==='admin'?'Тест әкімші':'Тест маман'},dataRequest:async(path,session,options)=>{
+  if(path==='rpc/active_exercises')return exercises.map(content=>({content}));
+  if(path==='rpc/center_tuition_overview')return [];
+  if(path==='rpc/center_parent_practice_summary')return {attempt_count:4,recent_attempts:[]};
+  const [table,query='']=path.split('?');const q=new URLSearchParams(query);
+  if(options?.method==='PATCH'){const body=JSON.parse(options.body);window.designWrites.push({table,body});const id=q.get('id')?.replace('eq.','');const row=(rows[table]||[]).find(x=>x.id===id);if(row)Object.assign(row,body);return row?[row]:[];}
+  let result=rows[table]||[];
+  if(table==='children'&&q.get('id')){const ids=q.get('id').slice(4,-1).split(',');result=result.filter(x=>ids.includes(x.id));}
+  const offset=Number(q.get('offset')||0),limit=Number(q.get('limit')||1000);return result.slice(offset,offset+limit);
+},apiRequest:async(path,options)=>{const body=JSON.parse(options.body);window.designWrites.push({action:body.action,body});if(body.action==='update_profile'){const c=rows.children.find(c=>c.id===body.child_id);if(c)c.birth_date=body.birth_date;const g=rows.center_guardians.find(g=>g.child_id===body.child_id);if(g)Object.assign(g,{full_name:body.guardian_name,phone_e164:body.guardian_phone});return {ok:true};}if(body.action==='reissue_password')return {child_id:body.child_id,temporary_password:'SYNTHETIC-ONLY'};throw Error('Test action not implemented');}});
+</script></body></html>

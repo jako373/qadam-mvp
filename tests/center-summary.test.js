@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { renderCenterDashboard } from "../src/center-dashboard.js";
 
-test("center administrator sees active children, specialists, homework and parent responses", async () => {
+test("center administrator sees actionable assessment count and real recent homework responses", async () => {
   globalThis.localStorage = { getItem: () => "ru", setItem() {} };
   globalThis.document = { documentElement: { lang: "ru" } };
   const app = { innerHTML: "", addEventListener() {} };
@@ -14,8 +14,8 @@ test("center administrator sees active children, specialists, homework and paren
     return [];
   };
   await renderCenterDashboard({ app, session: { user: { id: "admin" } }, membership: { center_id: "center", role: "admin", full_name: "Админ" }, dataRequest });
-  assert.match(app.innerHTML, /<strong>2<\/strong><span>Активных детей/);
-  assert.match(app.innerHTML, /<strong>2<\/strong><span>Специалистов/);
-  assert.match(app.innerHTML, /<strong>2<\/strong><span>Отправлено заданий/);
-  assert.match(app.innerHTML, /<strong>1<\/strong><span>Ответов родителей/);
+  assert.match(app.innerHTML, /Нужна первая оценка<\/span><strong>2<\/strong>/);
+  assert.match(app.innerHTML, /Ответ родителя/);
+  assert.match(app.innerHTML, /Выдано домашнее задание/);
+  assert.match(app.innerHTML, /datetime="2026-11-11T10:00:00Z"/);
 });

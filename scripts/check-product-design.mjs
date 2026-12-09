@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { spawn } from 'node:child_process';
+import { setTimeout } from 'node:timers/promises';
+import { mkdir } from 'node:fs/promises';
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const server=spawn(process.execPath,['scripts/serve.mjs'],{env:{...process.env,PORT:'3122'},stdio:'ignore'});
+let browser;
+try{
+  for(let i=0;i<50;i++){try{if((await fetch('http://localhost:3122/')).ok)break;}catch{}await setTimeout(100);}
+  await mkdir('outputs/qadam-redesign',{recursive:true});
+  browser=await chromium.launch({headless:true,...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
+  for(const role of ['admin','specialist'])for(const language of ['ru','kk'])for(const width of [375,768,1440,2048]){
+    const page=await browser.newPage({viewport:{width,height:1000},timezoneId:'Asia/Qyzylorda'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.clock.install({time:new Date('2026-12-09T04:00:00Z')});
+    await page.addInitScript(lang=>localStorage.setItem('qadam.center.language',lang),language);
+    await page.goto(`http://localhost:3122/tests/fixtures/center-design.html?role=${role}&count=250`);await page.waitForLoadState('networkidle');
+    assert.equal(await page.locator('.center-daily-metrics>button').count(),3);
+    assert.equal(await page.locator('.center-today-session').count(),3);
+    const go=async view=>{if(!(await page.locator(`.center-nav [data-view="${view}"]`).isVisible()))await page.locator('[data-center-menu]').click();await page.locator(`.center-nav [data-view="${view}"]`).click();};
+    const checkOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflow');
+    await checkOverflow();
+    if(role==='admin')await page.screenshot({path:`outputs/qadam-redesign/center-today-${language}-${width}.png`,fullPage:true});
+    await go('students');
+    assert.equal(await page.locator('.center-student-row').count(),250);
+    await page.locator('[name="student_search"]').fill('Сынақ 249');assert.equal(await page.locator('.center-student-row').count(),1);
+    assert.match(await page.locator('.center-student-row').innerText(),/249/);
+    await checkOverflow();
+    await page.locator('[data-records]').click();
+    assert.equal(await page.locator('.center-students-card').count(),0);
+    await page.locator('[name="guardian_name"]').fill('Сақталмаған тест · черновик');
+    await page.locator('[data-child-section="access"]').click();assert.match(await page.locator('.center-parent-access').innerText(),/ЖСН|ИИН/);
+    await page.locator('[data-child-section="profile"]').click();
+    assert.equal(await page.locator('[name="guardian_name"]').inputValue(),'Сақталмаған тест · черновик','profile draft survives section navigation');
+    await page.locator('[data-child-section="access"]').click();
+    assert.equal(await page.locator('[data-child-section="billing"]').count(),role==='admin'?1:0);
+    await checkOverflow();
+    if(role==='admin')await page.screenshot({path:`outputs/qadam-redesign/center-access-${language}-${width}.png`,fullPage:true});
+    await go('schedule');await checkOverflow();
+    assert.ok(await page.locator('.center-month-title').innerText().then(s=>/2026/.test(s)));
+    if(role==='admin')await page.screenshot({path:`outputs/qadam-redesign/center-schedule-${language}-${width}.png`,fullPage:true});
+    assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>window.designWrites.length),0,'design inspection must not mutate even fixture records');
+    console.log(`PASS center ${role} ${language} ${width}: daily work, 250 students, search, child sections, permissions, schedule, no overflow`);await page.close();
+  }
+}finally{await browser?.close();server.kill();}
