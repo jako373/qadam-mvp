@@ -4,6 +4,19 @@ export function centerDay(value) {
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? dayFormatter.format(date) : '';
 }
+export function centerDateTimeInput(value) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return '';
+  const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Qyzylorda', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date).map(item => [item.type, item.value]));
+  return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
+}
+export function centerSessionInstant(value) {
+  if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return new Date(NaN);
+  const utc = Date.parse(`${value}Z`);
+  const offset = Date.parse(`${centerDateTimeInput(utc)}Z`) - utc;
+  const result = new Date(utc - offset);
+  return centerDateTimeInput(result) === value ? result : new Date(NaN);
+}
 export function centerDaySummary({ sessions = [], students = [], assessments = [], now = new Date() }) {
   const day = centerDay(now);
   const ids = new Set(students.map(child => child.id));

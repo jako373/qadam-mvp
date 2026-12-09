@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { centerDay, centerDaySummary, centerActivity, filterCenterStudents, readCenterRows } from '../src/lib/center-workspace.js';
+import { centerDay, centerDateTimeInput, centerSessionInstant, centerDaySummary, centerActivity, filterCenterStudents, readCenterRows } from '../src/lib/center-workspace.js';
 
 test('center day uses Qyzylorda and rejects malformed dates', () => {
   assert.equal(centerDay('2026-12-08T20:30:00Z'), '2026-12-09');
@@ -20,6 +20,11 @@ test('daily work distinguishes upcoming, missed marks and children needing asses
   assert.deepEqual(result.unmarked.map(x => x.id), ['past']);
   assert.deepEqual(result.needsAssessment.map(x => x.id), ['b']);
   assert.equal(result.today.length, 2);
+});
+test('lesson input uses center wall time rather than the device timezone', () => {
+  assert.equal(centerDateTimeInput('2026-12-08T20:30:00Z'), '2026-12-09T01:30');
+  assert.equal(centerSessionInstant('2026-12-09T14:00').toISOString(), '2026-12-09T09:00:00.000Z');
+  assert.equal(Number.isNaN(centerSessionInstant('2026-02-30T14:00').getTime()), true);
 });
 test('directory search and filters preserve source and handle long Kazakh names', () => {
   const students = [{ id: 'a', name: 'Әли Нұрланұлы', age: 7 }, { id: 'b', name: 'Айғаным Қозбақарова', age: 4 }];

@@ -24,15 +24,30 @@ try{
     if(role==='admin')await page.screenshot({path:`outputs/qadam-redesign/center-today-${language}-${width}.png`,fullPage:true});
     await go('students');
     assert.equal(await page.locator('.center-student-row').count(),250);
+    if(role==='admin')await page.screenshot({path:`outputs/qadam-redesign/center-students-${language}-${width}.png`,fullPage:false});
     await page.locator('[name="student_search"]').fill('Сынақ 249');assert.equal(await page.locator('.center-student-row').count(),1);
     assert.match(await page.locator('.center-student-row').innerText(),/249/);
     await checkOverflow();
     await page.locator('[data-records]').click();
     assert.equal(await page.locator('.center-students-card').count(),0);
+    if(role==='admin')await page.screenshot({path:`outputs/qadam-redesign/center-profile-${language}-${width}.png`,fullPage:true});
     await page.locator('[name="guardian_name"]').fill('Сақталмаған тест · черновик');
     await page.locator('[data-child-section="access"]').click();assert.match(await page.locator('.center-parent-access').innerText(),/ЖСН|ИИН/);
     await page.locator('[data-child-section="profile"]').click();
     assert.equal(await page.locator('[name="guardian_name"]').inputValue(),'Сақталмаған тест · черновик','profile draft survives section navigation');
+    await page.locator('[data-child-section="assessment"]').click();
+    await page.locator('[data-assessment-mode="full"]').click();
+    await page.locator('.center-assessment fieldset input').first().check();
+    await page.locator(`[data-language="${language==='ru'?'kk':'ru'}"]`).click();
+    assert.equal(await page.locator('.center-assessment input:checked').count(),1,'assessment draft survives language change');
+    await page.locator(`[data-language="${language}"]`).click();
+    await page.locator('[data-child-section="homework"]').click();
+    assert.equal(await page.locator('[name="homework_search"]').count(),1,'exercise picker has search');
+    await page.locator('[name="homework_search"]').fill('Қалаған');
+    assert.ok(await page.locator('.center-homework-options>label:visible').count()>0);
+    await page.locator('.center-homework-options>label:visible input').first().check();
+    await page.locator('[name="homework_search"]').fill('');
+    assert.equal(await page.locator('.center-homework-options input:checked').count(),1,'search preserves exercise selection');
     await page.locator('[data-child-section="access"]').click();
     assert.equal(await page.locator('[data-child-section="billing"]').count(),role==='admin'?1:0);
     await checkOverflow();
@@ -40,6 +55,7 @@ try{
     await go('schedule');await checkOverflow();
     assert.ok(await page.locator('.center-month-title').innerText().then(s=>/2026/.test(s)));
     if(role==='admin')await page.screenshot({path:`outputs/qadam-redesign/center-schedule-${language}-${width}.png`,fullPage:true});
+    if(role==='admin'){await go('payments');await checkOverflow();await page.screenshot({path:`outputs/qadam-redesign/center-payments-${language}-${width}.png`,fullPage:false});}
     assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>window.designWrites.length),0,'design inspection must not mutate even fixture records');
     console.log(`PASS center ${role} ${language} ${width}: daily work, 250 students, search, child sections, permissions, schedule, no overflow`);await page.close();
   }
