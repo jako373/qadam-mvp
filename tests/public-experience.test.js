@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { renderPublicPage, renderPublicDemo, renderDotWord } from '../src/public-page.js';
+import { landingImages } from '../src/landing-images.js';
+
+test('public page explains real center and family workflows in both languages', () => {
+  for (const language of ['ru','kk']) {
+    const html=renderPublicPage({language,continueHref:'/center'});
+    assert.ok(html.includes('id="public-title"'));
+    assert.ok(html.includes('href="/center"'));
+    assert.ok(html.includes('id="families"'));
+    assert.ok(html.includes('data-public-demo'));
+    assert.ok(html.includes(language==='ru'?'Демонстрация':'Демонстрация'));
+    assert.ok(!html.includes('120 упражнений'));
+  }
+  assert.ok(!renderPublicPage({continueHref:'javascript:alert(1)'}).includes('javascript:'));
+});
+test('public demo marks examples and escapes the locally typed family note', () => {
+  const html=renderPublicDemo({language:'ru',view:'family',present:true,note:'<script>test</script>'});
+  assert.ok(html.includes('&lt;script&gt;test&lt;/script&gt;'));
+  assert.ok(!html.includes('<script>test'));
+  assert.ok(html.includes('role="tablist"'));
+  assert.ok(html.includes('aria-selected="true"'));
+});
+test('dot phrase has an accessible static SVG in each language', () => {
+  assert.ok(renderDotWord('kk').includes('ҚАДАМ АЛҒА'));
+  assert.ok(renderDotWord('ru').includes('ШАГ ВПЕРЁД'));
+  assert.ok(renderDotWord('ru').includes('<circle'));
+});
+test('marketing images use existing file assets instead of inline payloads', () => {
+  assert.equal(Object.values(landingImages).every(value=>value.startsWith('/public/images/')&&value.endsWith('.webp')),true);
+});

@@ -6,7 +6,8 @@ import {
   homeLanguageOptions,
   wordOptions,
 } from "./data/app-data.js";
-import { landingImages } from "./landing-images.js";
+import { renderPublicPage, mountPublicDemo } from "./public-page.js";
+let stopPublicDemo = () => {};
 import { adaptiveUi } from "./data/adaptive-ui.js";
 import {
   applyLibraryFilters,
@@ -184,160 +185,8 @@ function normalizePath(path) {
 }
 
 function renderLanding() {
-  const labels = t();
-  const landing = labels.landing;
-  const hasProfile = Boolean(state.progress.onboardingCompleted);
-  const continueHref = globalThis.qadamAuth?.getHomeDestination?.() || (hasProfile ? "/today" : "/login");
-  const heroImageAlt = state.language === "kk"
-    ? "Ата-анасымен бірге үйде ойын жаттығуын орындап отырған бала"
-    : "Ребёнок выполняет игровое упражнение дома вместе с родителем";
-  const activityImageAlt = state.language === "kk"
-    ? "Ата-ана мен бала түрлі түсті бөлшектермен бірге ойнап отыр"
-    : "Родитель и ребёнок вместе играют с цветными деталями";
-  const howImageAlt = state.language === "kk"
-    ? "Әкесі мен баласы үйдегі ойынға керек заттарды бірге дайындап отыр"
-    : "Отец и ребёнок вместе готовят материалы для домашней игры";
-  const progressImageAlt = state.language === "kk"
-    ? "Бала ата-анасымен бірге шағын жетістігін белгілеп отыр"
-    : "Ребёнок вместе с родителем отмечает небольшой прогресс";
-  const trustImageAlt = state.language === "kk"
-    ? "Анасы баласын оның көз деңгейінде мұқият тыңдап отыр"
-    : "Мама внимательно слушает ребёнка на уровне его глаз";
-  const ctaImageAlt = state.language === "kk"
-    ? "Отбасы үйде бірге қысқа ойын жаттығуын орындап отыр"
-    : "Семья вместе выполняет короткое игровое упражнение дома";
-  return pageShell(
-    `
-      <div class="landing-page">
-        <section class="landing-hero" aria-labelledby="landing-title">
-          <div class="landing-orb landing-orb-one" aria-hidden="true"></div>
-          <div class="landing-orb landing-orb-two" aria-hidden="true"></div>
-          <div class="landing-container">
-            <header class="landing-brand-row">
-              <a class="landing-brand" href="/" aria-label="${labels.homeAria}"><span>Q</span><strong>${labels.brand}</strong></a>
-              ${renderHeaderActions("landing")}
-            </header>
-            <div class="landing-hero-grid">
-              <div class="landing-hero-copy">
-              <div class="landing-eyebrow">${icon("heart-handshake", "landing-eyebrow-icon")}<span>${landing.eyebrow}</span></div>
-              <div class="landing-proof-badge">${icon("badge-check", "landing-proof-icon")}<span>${landing.proofBadge}</span></div>
-              <h1 id="landing-title">${labels.landingTitle}</h1>
-              <p class="landing-lead">${labels.landingText}</p>
-              <div class="landing-hero-actions">
-                <a class="landing-primary" href="${continueHref}"><span>${hasProfile ? labels.continue : labels.start}</span>${icon("arrow-right")}</a>
-                <a class="landing-secondary" href="#how-it-works">${landing.secondaryCta}${icon("arrow-down", "landing-link-icon")}</a>
-              </div>
-              <div class="landing-reassurance" aria-label="${landing.noCard}. ${landing.calmStart}">
-                <span>${icon("shield-check", "landing-check-icon")}${landing.noCard}</span>
-                <span>${icon("clock-3", "landing-check-icon")}${landing.calmStart}</span>
-              </div>
-            </div>
-            <div class="landing-preview" aria-label="${landing.previewLabel}">
-              <div class="preview-glow" aria-hidden="true"></div>
-              <figure class="landing-family-visual">
-                <img src="${landingImages.hero}" alt="${heroImageAlt}" width="1122" height="1402" fetchpriority="high" decoding="async">
-              </figure>
-              <article class="plan-preview-card">
-                <header>
-                  <div><span>${landing.previewLabel}</span><h2>${landing.previewTitle}</h2></div>
-                  <div class="preview-day">1</div>
-                </header>
-                <div class="preview-progress"><i></i></div>
-                <ol>
-                  ${landing.previewItems.map((item, index) => `<li><span>${index + 1}</span><div><strong>${item}</strong><small>${landing.previewMeta[index]}</small></div>${icon(index === 0 ? "play" : "lock-keyhole", "preview-row-icon")}</li>`).join("")}
-                </ol>
-                <div class="preview-parent-note">${icon("message-circle-heart", "preview-note-icon")}<span>${labels.benefits[1][1]}</span></div>
-              </article>
-            </div>
-          </div>
-          </div>
-        </section>
-
-        <section class="landing-stats" aria-label="${landing.proofBadge}">
-          <div class="landing-container landing-stats-grid">
-            ${landing.stats.map(([value, label]) => `<div><strong>${value}</strong><span>${label}</span></div>`).join("")}
-          </div>
-        </section>
-
-        <section class="landing-section landing-reveal">
-          <div class="landing-container pain-grid">
-            <div class="landing-section-copy">
-              <span class="landing-kicker">${landing.painEyebrow}</span>
-              <h2>${landing.painTitle}</h2>
-              <p>${landing.painText}</p>
-            </div>
-            <div class="contrast-visual-stack">
-              <figure class="landing-activity-visual">
-                <img src="${landingImages.activity}" alt="${activityImageAlt}" width="1536" height="1024" loading="lazy" decoding="async">
-              </figure>
-              <div class="contrast-cards">
-                ${landing.painCards.map(([title, text], index) => `<article class="contrast-card ${index === 1 ? "is-after" : ""}">${icon(index === 0 ? "circle-help" : "sparkles", "contrast-icon")}<div><span>${title}</span><p>${text}</p></div></article>`).join("")}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="how-it-works" class="landing-section landing-section-tint landing-reveal" aria-labelledby="how-title">
-          <div class="landing-container">
-            <div class="landing-section-head"><span class="landing-kicker">${landing.howEyebrow}</span><h2 id="how-title">${landing.howTitle}</h2></div>
-            <figure class="landing-wide-visual how-visual">
-              <img src="${landingImages.how}" alt="${howImageAlt}" width="1536" height="1024" loading="lazy" decoding="async">
-            </figure>
-            <div class="landing-steps">
-              ${landing.steps.map(([number, title, text]) => `<article><span class="step-number">${number}</span><h3>${title}</h3><p>${text}</p></article>`).join("")}
-            </div>
-          </div>
-        </section>
-
-        <section class="landing-section landing-reveal">
-          <div class="landing-container value-layout">
-            <div class="landing-section-copy">
-              <span class="landing-kicker">${landing.valueEyebrow}</span>
-              <h2>${landing.valueTitle}</h2>
-              <p>${landing.valueText}</p>
-              <a class="landing-text-link" href="/register">${landing.finalCta}${icon("arrow-up-right", "landing-link-icon")}</a>
-            </div>
-            <div class="value-visual-stack">
-              <figure class="landing-wide-visual progress-visual">
-                <img src="${landingImages.progress}" alt="${progressImageAlt}" width="1536" height="1024" loading="lazy" decoding="async">
-              </figure>
-              <div class="value-cards">
-                ${landing.values.map(([iconName, title, text]) => `<article>${icon(iconName, "value-icon")}<div><h3>${title}</h3><p>${text}</p></div></article>`).join("")}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section class="landing-trust landing-reveal">
-          <div class="landing-container trust-card">
-            <figure class="trust-visual">
-              <img src="${landingImages.trust}" alt="${trustImageAlt}" width="1536" height="1024" loading="lazy" decoding="async">
-            </figure>
-            <div class="trust-copy"><div class="trust-icon-wrap">${icon("shield-plus", "trust-icon")}</div><div><h2>${landing.trustTitle}</h2><p>${landing.trustText}</p></div></div>
-          </div>
-        </section>
-
-        <section class="landing-section landing-reveal" aria-labelledby="faq-title">
-          <div class="landing-container faq-layout">
-            <div class="landing-section-copy"><span class="landing-kicker">${landing.faqEyebrow}</span><h2 id="faq-title">${landing.faqTitle}</h2><p>${labels.disclaimer}</p></div>
-            <div class="faq-list">
-              ${landing.faq.map(([question, answer]) => `<details><summary><span>${question}</span>${icon("plus", "faq-icon")}</summary><p>${answer}</p></details>`).join("")}
-            </div>
-          </div>
-        </section>
-
-        <section class="landing-final landing-reveal">
-          <div class="landing-container final-card">
-            <figure class="final-visual">
-              <img src="${landingImages.cta}" alt="${ctaImageAlt}" width="1672" height="941" loading="lazy" decoding="async">
-            </figure>
-            <div class="final-copy"><span class="landing-kicker">${landing.finalEyebrow}</span><h2>${landing.finalTitle}</h2><p>${landing.finalText}</p><div class="landing-final-actions"><a class="landing-primary landing-primary-light" href="/login"><span>${landing.finalCta}</span>${icon("arrow-right")}</a><span>${landing.noCard}</span></div></div>
-          </div>
-        </section>
-      </div>
-    `,
-    { nav: false, utility: false },
-  );
+  const continueHref = globalThis.qadamAuth?.getHomeDestination?.() || (state.progress.onboardingCompleted ? "/today" : "/login");
+  return pageShell(renderPublicPage({ language: state.language, continueHref, headerActions: renderHeaderActions("landing") }), { nav: false, utility: false });
 }
 
 function mountLandingMotion() {
@@ -541,6 +390,7 @@ function guardRoute(pathname) {
 }
 
 function render() {
+  stopPublicDemo();
   if (globalThis.qadamAuth?.canSaveState && !globalThis.qadamAuth.canSaveState()) { globalThis.qadamAuth.onIdentityMismatch(); return; }
   document.documentElement.lang = state.language;
   const requested = normalizePath(location.pathname);
@@ -558,6 +408,7 @@ function render() {
   applyLibraryFilters();
   mountIcons();
   mountLandingMotion();
+  stopPublicDemo = mountPublicDemo(document.querySelector("[data-public-demo]"), state.language);
 }
 
 function mountProfileForm() {

@@ -59,4 +59,19 @@ try{
     assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>window.designWrites.length),0,'design inspection must not mutate even fixture records');
     console.log(`PASS center ${role} ${language} ${width}: daily work, 250 students, search, child sections, permissions, schedule, no overflow`);await page.close();
   }
+  for(const language of ['ru','kk'])for(const width of [375,768,1440,2048]){
+    const page=await browser.newPage({viewport:{width,height:1000},timezoneId:'Asia/Qyzylorda'});const errors=[];const writes=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.route('https://iismpbsapzmacxqraecx.supabase.co/**',route=>{if(!['GET','HEAD','OPTIONS'].includes(route.request().method()))writes.push(route.request().url());return route.abort();});
+    await page.addInitScript(lang=>{const old=JSON.parse(localStorage.getItem('qadam.parent.mvp.v2')||'{}');old.language=lang;localStorage.setItem('qadam.parent.mvp.v2',JSON.stringify(old));},language);
+    await page.goto('http://localhost:3122/');await page.waitForLoadState('networkidle');
+    if(!(await page.locator(`.public-header [data-lang="${language}"]`).first().isVisible()))await page.locator('[data-header-menu-toggle]').click();await page.locator(`.public-header [data-lang="${language}"]:visible`).click();
+    writes.length=0;
+    assert.equal(await page.locator('[data-public-demo]').count(),1);
+    await page.locator('[data-demo-attendance]').click();assert.equal(await page.locator('.public-demo-progress').getAttribute('aria-valuenow'),'1');
+    await page.locator('[data-demo-note]').fill('Сынақ · local demo note');await page.locator('[data-demo-tab="family"]').click();assert.match(await page.locator('[role="tabpanel"]').innerText(),/local demo note/);
+    await page.locator('[data-demo-tab="center"]').focus();await page.keyboard.press('ArrowLeft');assert.equal(await page.locator('[data-demo-tab="family"]').getAttribute('aria-selected'),'true');await page.locator('[data-demo-tab="center"]').click();assert.equal(await page.locator('[data-demo-note]').inputValue(),'Сынақ · local demo note');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'public overflow');assert.deepEqual(errors,[]);assert.equal(writes.length,0,'demo must not send writes');
+    await page.screenshot({path:`outputs/qadam-redesign/public-${language}-${width}.png`,fullPage:true});console.log(`PASS public ${language} ${width}: local demo, note persistence, keyboard tabs, no writes, no overflow`);await page.close();
+  }
+  const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width:1440,height:1000}});const staticPage=await staticContext.newPage();await staticPage.goto('http://localhost:3122/');assert.ok(await staticPage.locator('#public-title').isVisible(),'meaningful public HTML without JavaScript');assert.ok(await staticPage.locator('.public-faq-items summary').count()>0);await staticPage.screenshot({path:'outputs/qadam-redesign/public-without-javascript.png',fullPage:true});await staticContext.close();
 }finally{await browser?.close();server.kill();}
