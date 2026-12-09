@@ -70,9 +70,9 @@ export function renderPublicPage({language='kk',continueHref='/login',headerActi
   <section class="public-final public-section" data-reveal><div><span class="public-eyebrow">${language==='ru'?'Продолжим?':'Жалғастырамыз ба?'}</span><h2>${t.finalTitle}</h2><p>${t.finalText}</p></div><a class="public-primary" href="${escape(href)}">${t.enter}<span aria-hidden="true">↗</span></a></section><div class="public-bottom-meta"><strong>QADAM</strong><span>${t.small}</span><button type="button" data-motion-toggle aria-pressed="false">${t.motion}</button></div><a class="public-context-cta public-primary" data-context-cta href="${escape(href)}" hidden>${t.enter}<span aria-hidden="true">↗</span></a></div>`;
 }
 
-export function mountPublicDemo(root,language='kk') {
+export function mountPublicDemo(root,language='kk',draft={}) {
   if(!root)return()=>{};
-  const state={language,view:'center',present:false,note:''};
+  const state=Object.assign(draft,{language,view:draft.view||'center',present:Boolean(draft.present),note:draft.note||''});
   const paint=()=>{root.innerHTML=renderPublicDemo(state);};
   const click=event=>{
     const tab=event.target.closest('[data-demo-tab]');
@@ -82,6 +82,6 @@ export function mountPublicDemo(root,language='kk') {
   const input=event=>{if(event.target.matches('[data-demo-note]'))state.note=event.target.value;};
   const keydown=event=>{if(!event.target.matches('[role="tab"]')||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();state.view=event.key==='Home'?'center':event.key==='End'?'family':event.target.dataset.demoTab==='center'?'family':'center';paint();root.querySelector(`[data-demo-tab="${state.view}"]`)?.focus();};
   const auto=event=>{if(typeof event.detail?.present==='boolean'){state.present=event.detail.present;paint();}};
-  root.addEventListener('click',click);root.addEventListener('input',input);root.addEventListener('keydown',keydown);root.addEventListener('qadam:demo-step',auto);
+  paint();root.addEventListener('click',click);root.addEventListener('input',input);root.addEventListener('keydown',keydown);root.addEventListener('qadam:demo-step',auto);
   return()=>{root.removeEventListener('click',click);root.removeEventListener('input',input);root.removeEventListener('keydown',keydown);root.removeEventListener('qadam:demo-step',auto);};
 }

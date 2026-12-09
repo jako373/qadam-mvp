@@ -7,6 +7,9 @@ import {
   wordOptions,
 } from "./data/app-data.js";
 import { renderPublicPage, mountPublicDemo } from "./public-page.js";
+import { mountPublicMotion } from "./public-motion.js";
+let stopPublicMotion = () => {};
+const publicDemoDraft = {};
 let stopPublicDemo = () => {};
 import { adaptiveUi } from "./data/adaptive-ui.js";
 import {
@@ -187,23 +190,6 @@ function normalizePath(path) {
 function renderLanding() {
   const continueHref = globalThis.qadamAuth?.getHomeDestination?.() || (state.progress.onboardingCompleted ? "/today" : "/login");
   return pageShell(renderPublicPage({ language: state.language, continueHref, headerActions: renderHeaderActions("landing") }), { nav: false, utility: false });
-}
-
-function mountLandingMotion() {
-  const items = [...document.querySelectorAll(".landing-reveal")];
-  if (!items.length) return;
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
-    items.forEach((item) => item.classList.add("is-visible"));
-    return;
-  }
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add("is-visible");
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.12 });
-  items.forEach((item) => observer.observe(item));
 }
 
 function renderLanguagePage() {
@@ -391,6 +377,7 @@ function guardRoute(pathname) {
 
 function render() {
   stopPublicDemo();
+  stopPublicMotion();
   if (globalThis.qadamAuth?.canSaveState && !globalThis.qadamAuth.canSaveState()) { globalThis.qadamAuth.onIdentityMismatch(); return; }
   document.documentElement.lang = state.language;
   const requested = normalizePath(location.pathname);
@@ -407,8 +394,8 @@ function render() {
   mountProfileForm();
   applyLibraryFilters();
   mountIcons();
-  mountLandingMotion();
-  stopPublicDemo = mountPublicDemo(document.querySelector("[data-public-demo]"), state.language);
+  stopPublicDemo = mountPublicDemo(document.querySelector("[data-public-demo]"), state.language, publicDemoDraft);
+  stopPublicMotion = mountPublicMotion(document.querySelector("[data-public-page]"), { language: state.language });
 }
 
 function mountProfileForm() {
