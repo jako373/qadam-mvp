@@ -18,7 +18,7 @@ test("specialist starts with one question per skill and can choose all 16", asyn
   const listeners = new Map();
   const app = { innerHTML: "", addEventListener: (name, listener) => listeners.set(name, listener), querySelector: () => ({ scrollIntoView() {}, focus() {} }) };
   const child = { id: "child", name: "Ребёнок", age: 4 };
-  const dataRequest = async (path) => path.startsWith("center_students?") ? [{ child_id: child.id }] : path.startsWith("children?") ? [child] : [];
+  const dataRequest = async (path) => Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0 ? [] : path.startsWith("center_students?") ? [{ child_id: child.id }] : path.startsWith("children?") ? [child] : [];
   await renderCenterDashboard({ app, session: { access_token: "test", user: { id: "staff" } }, membership: { center_id: "center", role: "specialist", full_name: "Маман" }, dataRequest });
   await listeners.get("click")({ target: { closest: () => ({ dataset: { assess: child.id }, hasAttribute: (name) => name === "data-assess" }) } });
   assert.equal((app.innerHTML.match(/<fieldset>/g) || []).length, 8);
@@ -28,7 +28,7 @@ test("specialist starts with one question per skill and can choose all 16", asyn
 test("family sees an unassessed skill instead of a false first level", async () => {
   globalThis.localStorage = { getItem: () => "ru", setItem() {} };
   const app = { innerHTML: "", querySelector: () => ({ addEventListener() {} }) };
-  const dataRequest = async (path) => path.startsWith("children?") ? [{ id: "child", name: "Ребёнок", age: 4 }] : path.startsWith("specialist_assessments?") ? [{ specialist_name: "Маман", completed_at: "2026-11-11T12:00:00Z", skill_levels: { joint_attention: 3, understanding: null } }] : [];
+  const dataRequest = async (path) => Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0 ? [] : path.startsWith("children?") ? [{ id: "child", name: "Ребёнок", age: 4 }] : path.startsWith("specialist_assessments?") ? [{ specialist_name: "Маман", completed_at: "2026-11-11T12:00:00Z", skill_levels: { joint_attention: 3, understanding: null } }] : [];
   await renderFamilyDashboard({ app, session: { user: { id: "parent" } }, dataRequest });
   assert.match(app.innerHTML, /Не оценено/);
 });

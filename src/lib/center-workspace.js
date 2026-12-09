@@ -10,6 +10,14 @@ export function centerDateTimeInput(value) {
   const parts = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Qyzylorda', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(date).map(item => [item.type, item.value]));
   return `${parts.year}-${parts.month}-${parts.day}T${parts.hour}:${parts.minute}`;
 }
+export function centerDateLabel(value, language = 'ru') {
+  const day = centerDay(value);
+  if (!day) return '';
+  const [year, month, date] = day.split('-').map(Number);
+  const months = language === 'kk' ? ['қаңтар','ақпан','наурыз','сәуір','мамыр','маусым','шілде','тамыз','қыркүйек','қазан','қараша','желтоқсан'] : ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+  const weekdays = language === 'kk' ? ['Жексенбі','Дүйсенбі','Сейсенбі','Сәрсенбі','Бейсенбі','Жұма','Сенбі'] : ['воскресенье','понедельник','вторник','среда','четверг','пятница','суббота'];
+  return `${date} ${months[month - 1]} ${year} · ${weekdays[new Date(`${day}T12:00:00Z`).getUTCDay()]}`;
+}
 export function centerSessionInstant(value) {
   if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(value)) return new Date(NaN);
   const utc = Date.parse(`${value}Z`);
@@ -44,11 +52,12 @@ export async function readCenterRows(path, request) {
   params.set('order', [...new Set([...(order || '').split(',').filter(Boolean), ...(keys[table] || 'id').split(',')])].join(','));
   params.set('limit', '500');
   const result = [];
-  for (let offset = 0; ; offset += 500) {
+  for (let offset = 0; ; ) {
     params.set('offset', String(offset));
     const rows = await request(`${table}?${params}`);
     if (!Array.isArray(rows)) throw new Error('Не удалось загрузить список / Тізімді жүктеу мүмкін болмады');
     result.push(...rows);
-    if (rows.length < 500) return result;
+    if (rows.length === 0) return result;
+    offset += rows.length;
   }
 }

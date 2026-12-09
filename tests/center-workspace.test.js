@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { centerDay, centerDateTimeInput, centerSessionInstant, centerDaySummary, centerActivity, filterCenterStudents, readCenterRows } from '../src/lib/center-workspace.js';
+import { centerDay, centerDateLabel, centerDateTimeInput, centerSessionInstant, centerDaySummary, centerActivity, filterCenterStudents, readCenterRows } from '../src/lib/center-workspace.js';
 
 test('center day uses Qyzylorda and rejects malformed dates', () => {
   assert.equal(centerDay('2026-12-08T20:30:00Z'), '2026-12-09');
@@ -42,7 +42,17 @@ test('center rows paginate beyond a response limit without dropping center filte
   const result = await readCenterRows('center_students?select=child_id&center_id=eq.mine&active=eq.true', async path => {
     paths.push(path); const q = new URLSearchParams(path.split('?')[1]); const offset = Number(q.get('offset'));
     assert.equal(q.get('center_id'), 'eq.mine'); assert.equal(q.get('active'), 'eq.true');
-    return Array.from({ length: offset === 0 ? 500 : 3 }, (_, index) => ({ child_id: offset + index }));
+    return Array.from({ length: offset === 0 ? 500 : offset === 500 ? 3 : 0 }, (_, index) => ({ child_id: offset + index }));
   });
-  assert.equal(result.length, 503); assert.equal(paths.length, 2);
+  assert.equal(result.length, 503); assert.equal(paths.length, 3);
+});
+test('short API pages do not truncate authorized center totals', async () => {
+  const all = Array.from({ length: 5 }, (_, id) => ({ id }));
+  const result = await readCenterRows('children?select=id', async path => { const offset = Number(new URLSearchParams(path.split('?')[1]).get('offset')); return all.slice(offset, offset + 2); });
+  assert.deepEqual(result, all);
+});
+test('center header date stays localized without a browser Kazakh locale pack', () => {
+  assert.equal(centerDateLabel('2026-12-08T20:30:00Z', 'kk'), '9 желтоқсан 2026 · Сәрсенбі');
+  assert.equal(centerDateLabel('2026-12-08T20:30:00Z', 'ru'), '9 декабря 2026 · среда');
+  assert.equal(centerDateLabel('invalid', 'kk'), '');
 });

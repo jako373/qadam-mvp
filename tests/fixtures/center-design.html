@@ -26,6 +26,7 @@ await renderCenterDashboard({app:document.querySelector('#app'),session:{access_
   if(path==='rpc/center_tuition_overview')return [];
   if(path==='rpc/center_parent_practice_summary')return {attempt_count:4,recent_attempts:[]};
   const [table,query='']=path.split('?');const q=new URLSearchParams(query);
+  if(options?.method==='POST'){const body=JSON.parse(options.body);window.designWrites.push({table,body});const record={id:'synthetic-new-session',status:'planned',...body};(rows[table]||=[]).push(record);return [record];}
   if(options?.method==='PATCH'){const body=JSON.parse(options.body);window.designWrites.push({table,body});const id=q.get('id')?.replace('eq.','');const row=(rows[table]||[]).find(x=>x.id===id);if(row)Object.assign(row,body);return row?[row]:[];}
   let result=rows[table]||[];
   if(table==='children'&&q.get('id')){const ids=q.get('id').slice(4,-1).split(',');result=result.filter(x=>ids.includes(x.id));}

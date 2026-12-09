@@ -1,6 +1,6 @@
 # Qadam Product Redesign Implementation Plan
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** Build the approved cohesive Qadam experience, starting with the center's daily work and ending with public-site motion and shared polish, without publishing.
 
@@ -33,11 +33,11 @@
 
 **Interfaces:** `centerDay(value): YYYY-MM-DD`; `centerDaySummary({sessions, students, assessments, now}): {day, upcoming, unmarked, needsAssessment}`; `filterCenterStudents(students,{query,assessment,groupId,groupStudents,assessments,sort})`; preserve current renderCenterDashboard input and data-action names.
 
-- [ ] Write tests for today's versus prior-day sessions, midnight boundary, invalid dates, search/assessment/group filters and stable sorting. Run `node --test tests/center-workspace.test.js`, observe missing helper failure.
-- [ ] Implement helpers with Intl/date/string primitives; derive only from authorized input rows.
-- [ ] Replace decorative center hero/stat duplication with sidebar, compact role-aware header and actionable Today overview for both roles. Use existing operations for quick actions and row navigation.
-- [ ] Preserve exact permission gates. Paginate center list reads where required; no invented totals. Add search/sort/filter UI with input focus retained.
-- [ ] Run targeted tests and full suite; run browser workflows for both roles/languages/widths and capture Today/directory screenshots. Commit only this task's files.
+- [x] Write tests for today's versus prior-day sessions, midnight boundary, invalid dates, search/assessment/group filters and stable sorting. Run `node --test tests/center-workspace.test.js`, observe missing helper failure.
+- [x] Implement helpers with Intl/date/string primitives; derive only from authorized input rows.
+- [x] Replace decorative center hero/stat duplication with sidebar, compact role-aware header and actionable Today overview for both roles. Use existing operations for quick actions and row navigation.
+- [x] Preserve exact permission gates. Paginate center list reads where required; no invented totals. Add search/sort/filter UI with input focus retained.
+- [x] Run targeted tests and full suite; run browser workflows for both roles/languages/widths and capture Today/directory screenshots. Commit only this task's files.
 
 ### Task 2: Center details, schedule and form resilience
 
@@ -45,10 +45,10 @@
 
 **Interfaces:** Task 1 shell/tokens and helpers; existing child-section, record-day, session, goal, homework and payment actions remain canonical.
 
-- [ ] Add failing browser assertions for unsaved profile/assessment preservation after language/section change, empty-day scheduling, exact date/time, admin-only finance and dense data layout.
-- [ ] Refine section header, schedule day/week control, record calendar, homework picker/history, parent access, payment history and empty/error/saving states. Use semantic controls; do not add fake drag/drop or unsupported bulk mutation.
-- [ ] Keep non-destructive remove/archive confirmations and distinguish manual payment records from bank confirmations. Preserve 8/+7 normalization.
-- [ ] Verify 1/50/250 synthetic students, long names, all roles and core flows; full test suite and browser checks; capture schedule/details/payments screenshots; commit scoped changes.
+- [x] Add failing browser assertions for unsaved profile/assessment preservation after language/section change, empty-day scheduling, exact date/time, admin-only finance and dense data layout.
+- [x] Refine section header, schedule day/week control, record calendar, homework picker/history, parent access, payment history and empty/error/saving states. Use semantic controls; do not add fake drag/drop or unsupported bulk mutation.
+- [x] Keep non-destructive remove/archive confirmations and distinguish manual payment records from bank confirmations. Preserve 8/+7 normalization.
+- [x] Verify 1/50/250 synthetic students, long names, all roles and core flows; full test suite and browser checks; capture schedule/details/payments screenshots; commit scoped changes.
 
 ### Task 3: Public content, static baseline and lightweight assets
 
@@ -56,10 +56,10 @@
 
 **Interfaces:** Shared tokens from Task 1; public render returns semantic content with `data-public-demo` hooks, explicit demo labels, local-only state, and normal auth links.
 
-- [ ] Write failing tests that built `/` contains meaningful hero/links without JS and image module contains local asset paths rather than inline megabyte content. Browser test demo attendance state and note preservation without network writes.
-- [ ] Build a compact brand-specific landing with center/family positioning, real feature sections, step story/FAQ and contextual CTA. Keep parent registration and login flows.
-- [ ] Use existing HQ WebP files with dimensions and sensible loading; retain per-language alt text. Make public content exist in initial HTML and stay usable if enhancement fails.
-- [ ] Verify both languages, JS disabled, 375/768/1440/2048 px, no invented testimonial/metric, no overflow. Capture screenshots and commit.
+- [x] Write failing tests that built `/` contains meaningful hero/links without JS and image module contains local asset paths rather than inline megabyte content. Browser test demo attendance state and note preservation without network writes.
+- [x] Build a compact brand-specific landing with center/family positioning, real feature sections, step story/FAQ and contextual CTA. Keep parent registration and login flows.
+- [x] Use existing HQ WebP files with dimensions and sensible loading; retain per-language alt text. Make public content exist in initial HTML and stay usable if enhancement fails.
+- [x] Verify both languages, JS disabled, 375/768/1440/2048 px, no invented testimonial/metric, no overflow. Capture screenshots and commit.
 
 ### Task 4: Isolated public motion
 
@@ -67,10 +67,10 @@
 
 **Interfaces:** `motionConfig` flags; `mountPublicMotion(root, {language}): cleanup`; `cleanup` cancels timers/observers/listeners. Demo state from Task 3 remains separate from real data.
 
-- [ ] Add failing tests/browser checks for session-only intro, 2500 ms maximum, Skip, storage exception, global motion off, live reduced-motion, user interaction stopping demo autoplay, route cleanup and no motion in `/center`.
-- [ ] Implement original pixel SVG stair intro, non-blocking first-screen sequence, SVG dot phrase, seamless repeated feature strip, reveal/stagger, fine-pointer card light, arrow and contextual CTA. One config file; zero Canvas unless demonstrated necessary.
-- [ ] Preserve visible static SVG/HTML under all fallbacks. Keep no separate marquee pause button; global animation control stops all effects.
-- [ ] Run full tests and browser acceptance; capture static/motion-disabled results; commit.
+- [x] Add failing tests/browser checks for session-only intro, 2500 ms maximum, Skip, storage exception, global motion off, live reduced-motion, user interaction stopping demo autoplay, route cleanup and no motion in `/center`.
+- [x] Implement original pixel SVG stair intro, non-blocking first-screen sequence, SVG dot phrase, seamless repeated feature strip, reveal/stagger, fine-pointer card light, arrow and contextual CTA. One config file; zero Canvas unless demonstrated necessary.
+- [x] Preserve visible static SVG/HTML under all fallbacks. Keep no separate marquee pause button; global animation control stops all effects.
+- [x] Run full tests and browser acceptance; capture static/motion-disabled results; commit.
 
 ### Task 5: Shared parent/auth/admin polish and final review
 
@@ -78,8 +78,8 @@
 
 **Interfaces:** Existing role flows, parent-practice state and finance boundaries remain unchanged; shared tokens are authoritative.
 
-- [ ] Add failing layout/behavior assertions for parent progress, long text, auth/IIN focus, independent family practice, and platform-admin navigation.
-- [ ] Apply shared spacing/type/status patterns without changing business logic or introducing public decoration to workspaces.
-- [ ] Run `npm run verify`, center workflows, parent-practice workflows and product design browser checks. Inspect console, keyboard, reduced motion, no-JS and network effects. Capture screenshots to local outputs.
-- [ ] Whole-branch fresh review against spec, permission/data-loss boundaries and the Review Focus cases. Fix important findings with regression tests; contract unnecessary code.
-- [ ] Commit verified local changes, update execution ledger, provide screenshot links and honest coverage/gaps. Stop before push/PR/deploy until user approves publication.
+- [x] Add failing layout/behavior assertions for parent progress, long text, auth/IIN focus, independent family practice, and platform-admin navigation.
+- [x] Apply shared spacing/type/status patterns without changing business logic or introducing public decoration to workspaces.
+- [x] Run `npm run verify`, center workflows, parent-practice workflows and product design browser checks. Inspect console, keyboard, reduced motion, no-JS and network effects. Capture screenshots to local outputs.
+- [x] Whole-branch fresh review against spec, permission/data-loss boundaries and the Review Focus cases. Fix important findings with regression tests; contract unnecessary code.
+- [x] Commit verified local changes, update execution ledger, provide screenshot links and honest coverage/gaps. Stop before push/PR/deploy until user approves publication.

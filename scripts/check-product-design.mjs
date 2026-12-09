@@ -19,6 +19,7 @@ try{
     await page.goto(`http://localhost:3122/tests/fixtures/center-design.html?role=${role}&count=250`);await page.waitForLoadState('networkidle');
     assert.equal(await page.locator('.center-daily-metrics>button').count(),3);
     assert.equal(await page.locator('.center-today-session').count(),3);
+    assert.match(await page.locator('.center-header-context time').innerText(),language==='kk'?/9 желтоқсан 2026/:/9 декабря 2026/);
     const go=async view=>{if(!(await page.locator(`.center-nav [data-view="${view}"]`).isVisible()))await page.locator('[data-center-menu]').click();await page.locator(`.center-nav [data-view="${view}"]`).click();};
     const checkOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflow');
     await checkOverflow();
@@ -29,11 +30,12 @@ try{
     await page.locator('[name="student_search"]').fill('Сынақ 249');assert.equal(await page.locator('.center-student-row').count(),1);
     assert.match(await page.locator('.center-student-row').innerText(),/249/);
     await checkOverflow();
-    await page.locator('[data-records]').click();
+    await page.locator('[data-records]').click();assert.equal(await page.locator('[role="alert"]').count(),0,'profile must open without obsolete loader errors');
     assert.equal(await page.locator('.center-students-card').count(),0);
     if(role==='admin')await page.screenshot({path:`outputs/qadam-redesign/center-profile-${language}-${width}.png`,fullPage:true});
     await page.locator('[name="guardian_name"]').fill('Сақталмаған тест · черновик');
     await page.locator('[data-child-section="access"]').click();assert.match(await page.locator('.center-parent-access').innerText(),/ЖСН|ИИН/);
+    await page.locator('[data-child-section="attendance"]').click();await page.locator('[data-record-month="-1"]').click();assert.equal(await page.locator('[role="alert"]').count(),0,'records month changes without loader errors');await page.locator('[data-record-month="1"]').click();
     await page.locator('[data-child-section="profile"]').click();
     assert.equal(await page.locator('[name="guardian_name"]').inputValue(),'Сақталмаған тест · черновик','profile draft survives section navigation');
     await page.locator('[data-child-section="assessment"]').click();
@@ -60,6 +62,13 @@ try{
     assert.deepEqual(errors,[]);assert.equal(await page.evaluate(()=>window.designWrites.length),0,'design inspection must not mutate even fixture records');
     console.log(`PASS center ${role} ${language} ${width}: daily work, 250 students, search, child sections, permissions, schedule, no overflow`);await page.close();
   }
+  {
+    const page=await browser.newPage({viewport:{width:1440,height:1000},timezoneId:'America/Los_Angeles'});await page.clock.install({time:new Date('2026-12-09T04:00:00Z')});await page.goto('http://localhost:3122/tests/fixtures/center-design.html?role=admin&count=1');
+    await page.locator('.center-nav [data-view="schedule"]').click();assert.equal(await page.locator('[name="starts_at"]').inputValue(),'2026-12-09T12:00','new session keeps selected civil date in western browser zone');
+    const edit=page.locator('[data-edit-session]').first();await edit.click();const topic=page.locator('.center-schedule-form [name="topic"]');const original=await topic.inputValue();await topic.fill('Cancelled draft');await page.locator('[data-cancel-edit]').click();await edit.click();assert.equal(await topic.inputValue(),original,'explicit Cancel discards edit draft');
+    await page.locator('[data-cancel-edit]').click();await page.locator('[data-new-session]').first().click();await page.locator('.center-schedule-form [name="child_id"]').selectOption({index:1});await page.locator('.center-schedule-form [name="topic"]').fill('Synthetic timezone check');await page.locator('.center-schedule-form button[type="submit"]').click();await page.waitForFunction(()=>window.designWrites.some(write=>write.table==='center_sessions'));assert.equal(await page.evaluate(()=>window.designWrites.find(write=>write.table==='center_sessions').body.starts_at),'2026-12-09T07:00:00.000Z','untouched default saves the selected day at noon Qyzylorda');
+    await page.close();console.log('PASS center timezone, submitted default and explicit edit cancellation');
+  }
   for(const language of ['ru','kk'])for(const width of [375,768,1440,2048]){
     const page=await browser.newPage({viewport:{width,height:1000},timezoneId:'Asia/Qyzylorda'});const errors=[];const writes=[];page.on('pageerror',e=>errors.push(e.message));
     await page.route('https://iismpbsapzmacxqraecx.supabase.co/**',route=>{if(!['GET','HEAD','OPTIONS'].includes(route.request().method()))writes.push(route.request().url());return route.abort();});
@@ -74,7 +83,8 @@ try{
     await page.locator('[data-demo-note]').fill('Сынақ · local demo note');await page.locator('[data-demo-tab="family"]').click();assert.match(await page.locator('[role="tabpanel"]').innerText(),/local demo note/);
     await page.locator('[data-demo-tab="center"]').focus();await page.keyboard.press('ArrowLeft');assert.equal(await page.locator('[data-demo-tab="family"]').getAttribute('aria-selected'),'true');await page.locator('[data-demo-tab="center"]').click();assert.equal(await page.locator('[data-demo-note]').inputValue(),'Сынақ · local demo note');
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'public overflow');assert.deepEqual(errors,[]);assert.deepEqual(cspErrors,[],'public works with production CSP');assert.equal(writes.length,0,'demo must not send writes');
-    await page.screenshot({path:`outputs/qadam-redesign/public-${language}-${width}.png`,fullPage:true});console.log(`PASS public ${language} ${width}: local demo, note persistence, keyboard tabs, no writes, no overflow`);await page.close();
+    await page.locator('[data-motion-toggle]').click();await page.locator('.public-family-photo').scrollIntoViewIfNeeded();await page.evaluate(async()=>{await Promise.all([...document.images].map(image=>{image.loading='eager';return image.decode();}));});assert.ok(await page.locator('.public-family-photo img').evaluate(image=>image.naturalWidth>0),'family image loads');await page.evaluate(()=>scrollTo(0,0));
+    await page.screenshot({path:`outputs/qadam-redesign/public-${language}-${width}.png`,fullPage:true,animations:'disabled'});console.log(`PASS public ${language} ${width}: local demo, note persistence, keyboard tabs, no writes, no overflow`);await page.close();
   }
   const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width:1440,height:1000}});const staticPage=await staticContext.newPage();await staticPage.goto('http://localhost:3122/');assert.ok(await staticPage.locator('#public-title').isVisible(),'meaningful public HTML without JavaScript');assert.ok(await staticPage.locator('.public-faq-items summary').count()>0);await staticPage.screenshot({path:'outputs/qadam-redesign/public-without-javascript.png',fullPage:true});await staticContext.close();
   for(const language of ['ru','kk'])for(const width of [375,1440]){

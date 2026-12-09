@@ -35,7 +35,7 @@ test("specialist removes and restores only their individual assignment", async (
   const assignment = { child_id: "child", specialist_id: "staff", child_name: "Алия", active: true };
   const writes = [];
   const app = { innerHTML: "", addEventListener: (name, fn) => listeners.set(name, fn), querySelector: () => ({ focus() {}, scrollIntoView() {} }) };
-  const dataRequest = async (path, _session, options = {}) => {
+  const dataRequest = async (path, _session, options = {}) => { if (Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0) return [];
     if (options.method === "PATCH") { writes.push(JSON.parse(options.body)); assignment.active = JSON.parse(options.body).active; return {}; }
     if (path.startsWith("center_specialist_students?")) return [assignment];
     if (path.startsWith("center_students?")) return assignment.active ? [{ child_id: "child" }] : [];
@@ -62,7 +62,7 @@ test("calendar exposes rescheduling and lesson completion", async () => {
   const listeners = new Map();
   const app = { innerHTML: "", addEventListener: (name, fn) => listeners.set(name, fn), querySelector: () => ({ focus() {}, scrollIntoView() {} }) };
   const item = { id: "lesson", child_id: "child", specialist_id: "staff", starts_at: new Date().toISOString(), duration_minutes: 45, topic: "Речь", status: "planned" };
-  const dataRequest = async (path) => {
+  const dataRequest = async (path) => { if (Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0) return [];
     if (path.startsWith("center_sessions?")) return [item];
     if (path.startsWith("center_students?")) return [{ child_id: "child" }];
     if (path.startsWith("children?")) return [{ id: "child", name: "Алия", age: 8 }];
@@ -84,7 +84,7 @@ test("specialist opens the shared exercise and records the child's lesson result
   const app = { innerHTML: "", addEventListener: (name, fn) => listeners.set(name, fn), querySelector: () => ({ focus() {}, scrollIntoView() {} }) };
   const lesson = { id: "lesson", child_id: "child", specialist_id: "staff", starts_at: new Date().toISOString(), duration_minutes: 45, topic: "Внимание", status: "planned" };
   const saved = [];
-  const dataRequest = async (path, _session, options = {}) => {
+  const dataRequest = async (path, _session, options = {}) => { if (Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0) return [];
     if (path === "rpc/active_exercises") return [{ content: { ...sampleExercise, isActive: true } }];
     if (path.startsWith("center_sessions?")) return [lesson];
     if (path.startsWith("center_session_exercises?")) return saved;
@@ -143,7 +143,7 @@ test("family password can be reissued only by center staff assigned to this chil
 test("specialist sees a reset button and gets a new temporary password once", async () => {
   const listeners = new Map();
   const app = { innerHTML: "", addEventListener: (name, fn) => listeners.set(name, fn), querySelector: () => ({ focus() {}, scrollIntoView() {} }) };
-  const dataRequest = async (path) => {
+  const dataRequest = async (path) => { if (Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0) return [];
     if (path.startsWith("center_students?")) return [{ child_id: "child" }];
     if (path.startsWith("center_specialist_students?")) return [{ child_id: "child", specialist_id: "staff", child_name: "Алия", active: true }];
     if (path.startsWith("children?")) return [{ id: "child", name: "Алия", age: 8 }];
@@ -153,7 +153,7 @@ test("specialist sees a reset button and gets a new temporary password once", as
   const oldConfirm = globalThis.confirm;
   globalThis.confirm = () => true;
   try {
-    await renderCenterDashboard({ app, session, membership: { center_id: "center", role: "specialist" }, dataRequest, apiRequest: async (path, options) => { calls.push({ path, body: JSON.parse(options.body) }); return { temporary_password: "one-time-secret" }; } });
+    await renderCenterDashboard({ app, session, membership: { center_id: "center", role: "specialist" }, dataRequest, apiRequest: async (path, options) => { if (Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0) return [];  calls.push({ path, body: JSON.parse(options.body) }); return { temporary_password: "one-time-secret" }; } });
     await listeners.get("click")(button({ view: "students" }, "data-view"));
     await listeners.get("click")(button({ parentAccess: "child" }, "data-parent-access"));
     assert.match(app.innerHTML, /data-reissue-password="child"/);

@@ -6,7 +6,7 @@ test("center administrator sees actionable assessment count and real recent home
   globalThis.localStorage = { getItem: () => "ru", setItem() {} };
   globalThis.document = { documentElement: { lang: "ru" } };
   const app = { innerHTML: "", addEventListener() {} };
-  const dataRequest = async (path) => {
+  const dataRequest = async (path) => { if (Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0) return [];
     if (path.startsWith("center_students?")) return [{ child_id: "one" }, { child_id: "two" }];
     if (path.startsWith("children?")) return [{ id: "one", name: "Один", age: 4 }, { id: "two", name: "Два", age: 5 }];
     if (path.startsWith("center_staff?")) return [{ user_id: "admin", role: "admin" }, { user_id: "staff-one", role: "specialist" }, { user_id: "staff-two", role: "specialist" }];
