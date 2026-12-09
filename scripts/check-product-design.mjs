@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { setTimeout } from 'node:timers/promises';
-import { mkdir } from 'node:fs/promises';
+import { mkdir, readFile } from 'node:fs/promises';
+const securityPolicy=JSON.parse(await readFile('vercel.json','utf8')).headers[0].headers.find(h=>h.key==='Content-Security-Policy').value;
 const require=createRequire(import.meta.url);
 const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
 const server=spawn(process.execPath,['scripts/serve.mjs'],{env:{...process.env,PORT:'3122'},stdio:'ignore'});
@@ -63,6 +64,8 @@ try{
     const page=await browser.newPage({viewport:{width,height:1000},timezoneId:'Asia/Qyzylorda'});const errors=[];const writes=[];page.on('pageerror',e=>errors.push(e.message));
     await page.route('https://iismpbsapzmacxqraecx.supabase.co/**',route=>{if(!['GET','HEAD','OPTIONS'].includes(route.request().method()))writes.push(route.request().url());return route.abort();});
     await page.addInitScript(lang=>{const old=JSON.parse(localStorage.getItem('qadam.parent.mvp.v2')||'{}');old.language=lang;localStorage.setItem('qadam.parent.mvp.v2',JSON.stringify(old));},language);
+    await page.route('http://localhost:3122/',async route=>{const response=await route.fetch();await route.fulfill({response,headers:{...response.headers(),'Content-Security-Policy':securityPolicy}});});
+    const cspErrors=[];page.on('console',msg=>{if(msg.type()==='error'&&/Content Security Policy|Refused to|violates.*directive/i.test(msg.text()))cspErrors.push(msg.text());});
     await page.goto('http://localhost:3122/');await page.waitForLoadState('networkidle');
     if(!(await page.locator(`.public-header [data-lang="${language}"]`).first().isVisible()))await page.locator('[data-header-menu-toggle]').click();await page.locator(`.public-header [data-lang="${language}"]:visible`).click();
     writes.length=0;
@@ -70,8 +73,24 @@ try{
     await page.locator('[data-demo-attendance]').click();assert.equal(await page.locator('.public-demo-progress').getAttribute('aria-valuenow'),'1');
     await page.locator('[data-demo-note]').fill('Сынақ · local demo note');await page.locator('[data-demo-tab="family"]').click();assert.match(await page.locator('[role="tabpanel"]').innerText(),/local demo note/);
     await page.locator('[data-demo-tab="center"]').focus();await page.keyboard.press('ArrowLeft');assert.equal(await page.locator('[data-demo-tab="family"]').getAttribute('aria-selected'),'true');await page.locator('[data-demo-tab="center"]').click();assert.equal(await page.locator('[data-demo-note]').inputValue(),'Сынақ · local demo note');
-    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'public overflow');assert.deepEqual(errors,[]);assert.equal(writes.length,0,'demo must not send writes');
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'public overflow');assert.deepEqual(errors,[]);assert.deepEqual(cspErrors,[],'public works with production CSP');assert.equal(writes.length,0,'demo must not send writes');
     await page.screenshot({path:`outputs/qadam-redesign/public-${language}-${width}.png`,fullPage:true});console.log(`PASS public ${language} ${width}: local demo, note persistence, keyboard tabs, no writes, no overflow`);await page.close();
   }
   const staticContext=await browser.newContext({javaScriptEnabled:false,viewport:{width:1440,height:1000}});const staticPage=await staticContext.newPage();await staticPage.goto('http://localhost:3122/');assert.ok(await staticPage.locator('#public-title').isVisible(),'meaningful public HTML without JavaScript');assert.ok(await staticPage.locator('.public-faq-items summary').count()>0);await staticPage.screenshot({path:'outputs/qadam-redesign/public-without-javascript.png',fullPage:true});await staticContext.close();
+  for(const language of ['ru','kk'])for(const width of [375,1440]){
+    const page=await browser.newPage({viewport:{width,height:1000},timezoneId:'Asia/Qyzylorda'});const errors=[];page.on('pageerror',e=>errors.push(e.message));await page.addInitScript(lang=>localStorage.setItem('qadam.family.language',lang),language);
+    await page.goto('http://localhost:3122/tests/fixtures/family-design.html');await page.waitForLoadState('networkidle');
+    assert.equal(await page.locator('.center-page').evaluate(el=>getComputedStyle(el).display),'block','family is not a staff-sidebar grid');
+    assert.equal(await page.locator('.qadam-intro,[data-dot-word],[data-marquee-track]').count(),0);
+    assert.ok(await page.locator('.family-homework').isVisible());assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'family overflow');assert.deepEqual(errors,[]);
+    await page.screenshot({path:`outputs/qadam-redesign/family-${language}-${width}.png`,fullPage:true});console.log(`PASS family ${language} ${width}: own-child dashboard, distinct shell, no decoration, no overflow`);await page.close();
+  }
+  for(const width of [375,1440]){
+    const page=await browser.newPage({viewport:{width,height:1000}});await page.route('https://iismpbsapzmacxqraecx.supabase.co/**',route=>route.abort());
+    await page.goto('http://localhost:3122/login');await page.locator('#login-form').waitFor();assert.equal(await page.locator('.auth-steps').count(),0,'login does not force parent onboarding');
+    await page.locator('[data-login-method="iin"]').click();const identifier=page.locator('#login-form input[autocomplete="username"]');await identifier.fill('123456789012');
+    const password=page.locator('#login-form input[name="password"]');await password.fill('Synthetic-Password-2026');await page.locator('[data-password-toggle]').click();assert.equal(await password.getAttribute('type'),'text');assert.equal(await password.inputValue(),'Synthetic-Password-2026');await page.locator('[data-password-toggle]').click();assert.equal(await password.getAttribute('type'),'password');
+    assert.equal(await page.locator('.qadam-intro').count(),0);assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'auth overflow');await password.fill('');await identifier.fill('');
+    await page.screenshot({path:`outputs/qadam-redesign/login-${width}.png`,fullPage:true});await page.locator('[data-login-method="email"]').click();assert.equal(await identifier.getAttribute('type'),'email');console.log(`PASS login ${width}: email/IIN, password visibility, no onboarding or decoration, no overflow`);await page.close();
+  }
 }finally{await browser?.close();server.kill();}
