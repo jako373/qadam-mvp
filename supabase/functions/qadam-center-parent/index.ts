@@ -35,13 +35,8 @@ async function hashIin(iin) {
 }
 
 function validIin(iin) {
-  if (!/^[0-9]{12}$/.test(iin)) return false;
-  const digits = [...iin].map(Number);
-  const first = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-  const second = [3, 4, 5, 6, 7, 8, 9, 10, 11, 1, 2];
-  let checksum = digits.slice(0, 11).reduce((sum, digit, index) => sum + digit * first[index], 0) % 11;
-  if (checksum === 10) checksum = digits.slice(0, 11).reduce((sum, digit, index) => sum + digit * second[index], 0) % 11;
-  return checksum !== 10 && checksum === digits[11];
+  // The identifier is a family login, not government identity verification.
+  return /^[0-9]{12}$/.test(iin);
 }
 
 async function actorFromRequest(req, centerId) {

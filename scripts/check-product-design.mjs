@@ -18,13 +18,17 @@ try{
     await page.addInitScript(lang=>localStorage.setItem('qadam.center.language',lang),language);
     await page.goto(`http://localhost:3122/tests/fixtures/center-design.html?role=${role}&count=250`);await page.waitForLoadState('networkidle');
     assert.equal(await page.locator('.center-daily-metrics>button').count(),3);
+    const centerLogo=page.locator('.center-hero-logo');assert.ok(await centerLogo.isVisible(),'Damu logo stays visible without opening the mobile menu');assert.ok((await centerLogo.boundingBox()).width>=(width<=760?64:140),'center logo is large enough to recognize');
+    assert.ok(await page.locator('.center-logo-panel').evaluate(element=>element.getAnimations().some(animation=>animation.animationName==='damu-enter')),'center logo appears with quiet entry motion');await page.emulateMedia({reducedMotion:'reduce'});assert.equal(await page.locator('.center-logo-panel').evaluate(element=>element.getAnimations().length),0,'center respects reduced motion');await page.emulateMedia({reducedMotion:'no-preference'});
     assert.equal(await page.locator('.center-today-session').count(),3);
     assert.match(await page.locator('.center-header-context time').innerText(),language==='kk'?/9 желтоқсан 2026/:/9 декабря 2026/);
     const go=async view=>{if(!(await page.locator(`.center-nav [data-view="${view}"]`).isVisible()))await page.locator('[data-center-menu]').click();await page.locator(`.center-nav [data-view="${view}"]`).click();};
+    if(width>760){const activeNav=page.locator('.center-nav-button.is-active');await activeNav.hover();assert.equal(await activeNav.evaluate(element=>getComputedStyle(element).backgroundColor),'rgb(222, 248, 237)','hover keeps active Damu navigation readable');await page.mouse.move(width-1,999);}
     const checkOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflow');
     await checkOverflow();
     if(role==='admin')await page.screenshot({path:`outputs/qadam-redesign/center-today-${language}-${width}.png`,fullPage:true});
     await go('students');
+    assert.equal(await page.locator('.center-entering').count(),0,'workplace entry animation must not replay on navigation or typing');
     assert.equal(await page.locator('.center-student-row').count(),250);
     if(role==='admin')await page.screenshot({path:`outputs/qadam-redesign/center-students-${language}-${width}.png`,fullPage:false});
     await page.locator('[name="student_search"]').fill('Сынақ 249');assert.equal(await page.locator('.center-student-row').count(),1);
