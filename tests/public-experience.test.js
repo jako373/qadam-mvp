@@ -30,3 +30,13 @@ test('dot phrase has an accessible static SVG in each language', () => {
 test('marketing images use existing file assets instead of inline payloads', () => {
   assert.equal(Object.values(landingImages).every(value=>value.startsWith('/public/images/')&&value.endsWith('.webp')),true);
 });
+
+test('landing preserves all six existing photographs with readable alternatives', () => {
+  for (const language of ['ru', 'kk']) {
+    const html = renderPublicPage({ language });
+    const images = [...html.matchAll(/<img\b[^>]*>/g)].map(match => match[0]);
+    for (const src of Object.values(landingImages)) assert.ok(images.some(image => image.includes('src="' + src + '"')), 'Missing photograph: ' + src);
+    assert.ok(images.every(image => /alt="[^"]+"/.test(image)));
+    assert.ok(images.some(image => image.includes(landingImages.hero) && image.includes('fetchpriority="high"') && !image.includes('loading="lazy"')));
+  }
+});

@@ -76,6 +76,7 @@ try{
     await page.route('http://localhost:3122/',async route=>{const response=await route.fetch();await route.fulfill({response,headers:{...response.headers(),'Content-Security-Policy':securityPolicy}});});
     const cspErrors=[];page.on('console',msg=>{if(msg.type()==='error'&&/Content Security Policy|Refused to|violates.*directive/i.test(msg.text()))cspErrors.push(msg.text());});
     await page.goto('http://localhost:3122/');await page.waitForLoadState('networkidle');
+    assert.equal(await page.locator('.qadam-public img').count(),6,'all existing photographs remain visible in the public experience');assert.ok(await page.locator('.public-hero-photo img').evaluate(image=>image.getAnimations().some(animation=>animation.animationName==='qadam-photo-drift')),'hero photograph has live motion in normal mode');
     if(!(await page.locator(`.public-header [data-lang="${language}"]`).first().isVisible()))await page.locator('[data-header-menu-toggle]').click();await page.locator(`.public-header [data-lang="${language}"]:visible`).click();
     writes.length=0;
     assert.equal(await page.locator('[data-public-demo]').count(),1);
