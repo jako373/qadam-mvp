@@ -22,10 +22,14 @@ test('public demo marks examples and escapes the locally typed family note', () 
   assert.ok(html.includes('role="tablist"'));
   assert.ok(html.includes('aria-selected="true"'));
 });
-test('dot phrase has an accessible static SVG in each language', () => {
-  assert.ok(renderDotWord('kk').includes('ҚАДАМ АЛҒА'));
-  assert.ok(renderDotWord('ru').includes('ШАГ ВПЕРЁД'));
-  assert.ok(renderDotWord('ru').includes('<circle'));
+test('dot phrase renders every letter of both approved taglines', () => {
+  for (const [language, phrase] of [['kk', 'БІРГЕ ДАМИМЫЗ'], ['ru', 'РАЗВИВАЕМСЯ ВМЕСТЕ']]) {
+    const svg = renderDotWord(language);
+    assert.ok(svg.includes('aria-label="' + phrase + '"'));
+    assert.ok(svg.includes('<title>' + phrase + '</title>'));
+    const occupiedLetters = new Set([...svg.matchAll(/cx="([0-9.]+)"/g)].map(match => Math.floor((Number(match[1]) - 3) / 24)));
+    for (const [index, letter] of [...phrase].entries()) assert.equal(occupiedLetters.has(index), letter !== ' ', 'Missing glyph: ' + letter);
+  }
 });
 test('marketing images use existing file assets instead of inline payloads', () => {
   assert.equal(Object.values(landingImages).every(value=>value.startsWith('/public/images/')&&value.endsWith('.webp')),true);
