@@ -144,6 +144,7 @@
 .center-page[data-center-brand="damu"] .center-logo-panel strong{font-size:14px;line-height:1.45;color:#fff}
 .center-page[data-center-brand="damu"] .center-logo-panel small{display:block;margin-top:5px;font-size:11px;color:#c8fff0}
 .center-page[data-center-brand="damu"] .center-nav-button.is-active{background:#def8ed;color:#005e51;box-shadow:inset 3px 0 #f6bc16}
+.center-page[data-center-brand="damu"] .center-sidebar :focus-visible{outline-color:#ffd15b;outline-offset:3px}
 .center-page[data-center-brand="damu"] .center-primary-action{background:#007e70;border-color:#007e70}
 .center-page[data-center-brand="damu"] .center-daily-metrics>button:first-child{background:#dff7ec;border-color:#a5dfc8}
 .center-page[data-center-brand="damu"] .center-languages .is-active{background:#007e70;color:#fff}
