@@ -151,7 +151,7 @@
 .center-page[data-center-brand="damu"].center-entering .center-logo-panel{animation:damu-enter 650ms cubic-bezier(.2,.7,.2,1) both}
 .center-page[data-center-brand="damu"].center-entering .center-page-heading{animation:damu-enter 450ms ease-out both}
 @keyframes damu-enter{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
-@media(hover:hover){.center-page[data-center-brand="damu"] .center-logo-panel:hover .center-hero-logo{transform:translateY(-3px)}.center-page[data-center-brand="damu"] .center-nav-button:hover{background:#ffffff20}}
+@media(hover:hover){.center-page[data-center-brand="damu"] .center-logo-panel:hover .center-hero-logo{transform:translateY(-3px)}.center-page[data-center-brand="damu"] .center-nav-button:not(.is-active):hover{background:#ffffff20}}
 @media(max-width:760px){.center-page[data-center-brand="damu"] .center-sidebar{overflow:visible;gap:0}.center-page[data-center-brand="damu"] .center-logo-panel{display:flex;flex-direction:row;gap:14px;padding:12px 0 0;text-align:left;border-bottom:0}.center-page[data-center-brand="damu"] .center-logo-panel .center-hero-logo{width:76px;height:76px;flex:none;border-width:2px;border-radius:12px}.center-page[data-center-brand="damu"] .center-logo-panel strong{font-size:14px}.center-page[data-center-brand="damu"] .center-logo-panel small{font-size:10px}}
 @media(prefers-reduced-motion:reduce){.center-page[data-center-brand="damu"] *{animation:none!important;transition:none!important}}
 @media(max-width:960px){

@@ -23,6 +23,7 @@ try{
     assert.equal(await page.locator('.center-today-session').count(),3);
     assert.match(await page.locator('.center-header-context time').innerText(),language==='kk'?/9 желтоқсан 2026/:/9 декабря 2026/);
     const go=async view=>{if(!(await page.locator(`.center-nav [data-view="${view}"]`).isVisible()))await page.locator('[data-center-menu]').click();await page.locator(`.center-nav [data-view="${view}"]`).click();};
+    if(width>760){const activeNav=page.locator('.center-nav-button.is-active');await activeNav.hover();assert.equal(await activeNav.evaluate(element=>getComputedStyle(element).backgroundColor),'rgb(222, 248, 237)','hover keeps active Damu navigation readable');await page.mouse.move(width-1,999);}
     const checkOverflow=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'page overflow');
     await checkOverflow();
     if(role==='admin')await page.screenshot({path:`outputs/qadam-redesign/center-today-${language}-${width}.png`,fullPage:true});
