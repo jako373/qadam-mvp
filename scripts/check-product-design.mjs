@@ -85,6 +85,8 @@ try{
     assert.equal(await page.locator('.qadam-public img').count(),6,'all existing photographs remain visible in the public experience');assert.ok(await page.locator('.public-hero-photo img').evaluate(image=>image.getAnimations().some(animation=>animation.animationName==='qadam-photo-drift')),'hero photograph has live motion in normal mode');
     if(!(await page.locator(`.public-header [data-lang="${language}"]`).first().isVisible()))await page.locator('[data-header-menu-toggle]').click();await page.locator(`.public-header [data-lang="${language}"]:visible`).click();
     writes.length=0;
+    assert.ok(await page.locator('.public-section:not(.public-final)').evaluateAll(elements=>elements.every(element=>{const style=getComputedStyle(element);return parseFloat(style.paddingTop)<=56&&parseFloat(style.paddingBottom)<=56;})),'landing sections avoid oversized empty vertical gaps');
+    if(width>=1440){const hero=await page.locator('.public-hero').boundingBox();assert.ok(hero.height<=760,'desktop hero does not waste a full screen on whitespace');assert.ok(hero.width>=width*.85,'wide landing uses the available desktop width');}
     assert.equal(await page.locator('[data-public-demo]').count(),1);
     await page.locator('[data-demo-attendance]').click();assert.equal(await page.locator('.public-demo-progress').getAttribute('aria-valuenow'),'1');
     await page.locator('[data-demo-note]').fill('Сынақ · local demo note');await page.locator('[data-demo-tab="family"]').click();assert.match(await page.locator('[role="tabpanel"]').innerText(),/local demo note/);
