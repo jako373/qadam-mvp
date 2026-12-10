@@ -17,8 +17,9 @@ test("specialist can open a child's homework composer without another child's da
   globalThis.document = { documentElement: { lang: "ru" } };
   const listeners = new Map();
   const app = { innerHTML: "", addEventListener: (name, listener) => listeners.set(name, listener), querySelector: () => ({ scrollIntoView() {}, focus() {} }) };
-  const dataRequest = async (path) => path.startsWith("center_students?") ? [{ child_id: "mine" }] : path.startsWith("children?") ? [{ id: "mine", name: "Мой ребёнок", age: 4 }] : [];
+  const dataRequest = async (path) => Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0 ? [] : path.startsWith("center_students?") ? [{ child_id: "mine" }] : path.startsWith("children?") ? [{ id: "mine", name: "Мой ребёнок", age: 4 }] : [];
   await renderCenterDashboard({ app, session: { user: { id: "staff" } }, membership: { center_id: "center", role: "specialist", full_name: "Маман" }, dataRequest });
+  await listeners.get("click")({ target: { closest: () => ({ dataset: { view: "students" }, hasAttribute: name => name === "data-view" }) } });
   assert.match(app.innerHTML, /data-records="mine"/);
   await listeners.get("click")({ target: { closest: () => ({ dataset: { homework: "mine" }, hasAttribute: (name) => name === "data-homework" }) } });
   assert.match(app.innerHTML, /data-action="assign-homework"/);
@@ -31,7 +32,7 @@ test("specialist can open a child's homework composer without another child's da
 test("parent sees assigned homework before progress and can report each exercise", async () => {
   globalThis.localStorage = { getItem: () => "ru", setItem() {} };
   const app = { innerHTML: "", querySelector: () => ({ addEventListener() {} }), addEventListener() {} };
-  const dataRequest = async (path) => path.startsWith("children?") ? [{ id: "child", name: "Ребёнок", age: 4 }] : path.startsWith("center_homework?") ? [{ id: "task", exercise_ids: ["joint_attention-01"], responses: {}, assigned_at: "2026-11-11T10:00:00Z", due_on: "2026-11-30", instructions: "Занимайтесь вместе" }] : [];
+  const dataRequest = async (path) => Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0 ? [] : path.startsWith("children?") ? [{ id: "child", name: "Ребёнок", age: 4 }] : path.startsWith("center_homework?") ? [{ id: "task", exercise_ids: ["joint_attention-01"], responses: {}, assigned_at: "2026-11-11T10:00:00Z", due_on: "2026-11-30", instructions: "Занимайтесь вместе" }] : [];
   await renderFamilyDashboard({ app, session: { user: { id: "parent" } }, dataRequest });
   assert.ok(app.innerHTML.indexOf("Задания специалиста") < app.innerHTML.indexOf("family-progress-card"));
   assert.match(app.innerHTML, /data-homework-response="done"/);
@@ -46,7 +47,7 @@ test("parent sees assigned homework before progress and can report each exercise
 test("parent sees own center tuition and attendance without internal finance notes", async () => {
   globalThis.localStorage = { getItem: () => "ru", setItem() {} };
   const app = { innerHTML: "", querySelector: () => ({ addEventListener() {} }), addEventListener() {} };
-  const dataRequest = async (path) => path.startsWith("children?") ? [{ id: "child", name: "Ребёнок", age: 4, birth_date: null }]
+  const dataRequest = async (path) => Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0 ? [] : path.startsWith("children?") ? [{ id: "child", name: "Ребёнок", age: 4, birth_date: null }]
     : path.startsWith("center_students?") ? [{ center_id: "center" }]
     : path === "rpc/center_tuition_overview" ? [{ id: "charge", description: "Занятия", period_start: "2026-11-01", period_end: "2026-11-30", charged: 10000, paid: 4000, due: 6000, status: "partial" }]
     : path.startsWith("center_sessions?") ? [{ starts_at: "2026-11-15T10:00:00Z", status: "present", topic: "Урок", duration_minutes: 45 }] : [];

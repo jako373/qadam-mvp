@@ -1,0 +1,10 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/src/design-tokens.css"><link rel="stylesheet" href="/src/landing.css"><title>QADAM motion · synthetic local fixture</title></head><body><div id="app"></div><script type="module">
+import {renderPublicPage,mountPublicDemo} from '/src/public-page.js';
+import {mountPublicMotion} from '/src/public-motion.js';
+import {motionConfig} from '/src/lib/motion-config.js';
+const app=document.querySelector('#app');app.innerHTML=renderPublicPage({language:'ru'});
+const stopDemo=mountPublicDemo(app.querySelector('[data-public-demo]'),'ru');
+const config={...motionConfig,...(new URLSearchParams(location.search).get('intro')==='off'?{intro:false}:{})};
+const stop=mountPublicMotion(app.querySelector('[data-public-page]'),{language:'ru',config});
+window.leaveMotionFixture=()=>{stop();stopDemo();app.innerHTML='<main class="center-page"><h1>Центр · тест очистки</h1></main>';};
+</script></body></html>

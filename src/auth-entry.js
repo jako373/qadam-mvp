@@ -391,9 +391,9 @@ function loginMarkup() {
   const confirmed = params.get("confirmed") === "1";
   const passwordReset = params.get("password_reset") === "1";
   return `<main class="auth-page"><section class="auth-card" aria-labelledby="login-title">
-    <a class="auth-brand" href="/" aria-label="Qadam, на главную"><span>Q</span><strong>Qadam</strong></a>${authSteps(1)}
+    <a class="auth-brand" href="/" aria-label="Qadam, на главную"><span>Q</span><strong>Qadam</strong></a>
     <div class="auth-kicker">Личный кабинет</div><h1 id="login-title">Вход в Qadam</h1>
-    <p>${passwordReset ? "Пароль обновлён. Теперь войдите с новым паролем." : confirmed ? "Email подтверждён. Теперь войдите в аккаунт." : "Продолжите занятия ребёнка с того места, где остановились."}</p>
+    <p>${passwordReset ? "Пароль обновлён. Теперь войдите с новым паролем." : confirmed ? "Email подтверждён. Теперь войдите в аккаунт." : "Для родителей и сотрудников центра. Войдите в свой кабинет, чтобы продолжить работу."}</p>
     <div class="auth-login-method" role="group" aria-label="Способ входа"><button type="button" data-login-method="email" aria-pressed="true">По email</button><button type="button" data-login-method="iin" aria-pressed="false">По ИИН ребёнка</button></div>
     <form id="login-form" class="auth-form"><label><span id="login-identifier-label">Email</span><input name="email" type="email" autocomplete="username" required /></label><p id="login-identifier-hint" class="auth-hint" hidden>Введите 12 цифр ИИН ребёнка. Временный пароль вам выдаёт специалист центра.</p><label><span>Пароль</span>${passwordField("password", "current-password")}</label><p id="login-error" class="auth-error" role="alert" hidden></p><button class="auth-primary" type="submit">Войти</button></form>
     <p class="auth-switch" id="login-email-recovery"><a href="/forgot-password">Забыли пароль?</a></p><p class="auth-hint" id="login-iin-recovery" hidden>Если временный пароль утерян, обратитесь к администратору центра.</p>

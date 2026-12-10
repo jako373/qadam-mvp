@@ -18,11 +18,13 @@ try {
     await page.waitForLoadState('networkidle');
     assert.equal(await page.locator('.center-hero-logo').count(), 1);
     assert.ok(await page.locator('.center-hero-logo').evaluate(img => img.complete && img.naturalWidth > 0));
-    await page.locator('.center-nav [data-view="students"]').click();
+    const openStudents = async () => { if (!(await page.locator('.center-nav [data-view="students"]').isVisible())) await page.locator('[data-center-menu]').click(); await page.locator('.center-nav [data-view="students"]').click(); };
+    await openStudents();
     await page.locator('[data-records]').click();
     assert.equal(await page.locator('.center-students-card').count(), 0, 'child workspace replaces the directory');
     assert.equal(await page.locator('.center-record-calendar').count(), 0, 'profile does not stack attendance');
     await page.locator('[data-child-section="attendance"]').click();
+    for (let step = 0; !(await page.locator('[data-record-day="2026-11-24"]').count()) && step < 24; step++) await page.locator('[data-record-month="-1"]').click();
     await page.locator('[data-record-day="2026-11-24"]').click();
     await page.locator('[data-session-status="present"]').click();
     await page.waitForFunction(() => window.testWrites.some(row => row.status === 'present'));
@@ -34,7 +36,7 @@ try {
     await page.locator('[data-record-add-session]').click();
     assert.equal(await page.locator('[data-action="save-session"] [name="child_id"]').inputValue(), 'test-child');
     assert.match(await page.locator('[name="starts_at"]').inputValue(), /^2026-11-25/);
-    await page.locator('.center-nav [data-view="students"]').click();
+    await openStudents();
     await page.locator('[data-records]').click();
     await page.locator('[data-child-section="homework"]').click();
     assert.equal(await page.locator('#center-records').count(), 0, 'previous panel is unmounted');

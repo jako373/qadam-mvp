@@ -12,7 +12,7 @@ globalThis.document = { documentElement: { lang: "ru" } };
 test("center admin retains the existing calendar with a helpful empty state", async () => {
   const listeners = new Map();
   const app = { innerHTML: "", addEventListener: (name, listener) => listeners.set(name, listener), querySelector: () => ({ focus() {} }) };
-  const dataRequest = async (path) => {
+  const dataRequest = async (path) => { if (Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0) return [];
     if (path.startsWith("center_staff?")) return [{ user_id: "staff", role: "specialist", full_name: "Маман" }];
     return [];
   };
@@ -31,7 +31,7 @@ test("calendar shows a localized month and a visible create-session action", asy
   let scrolled = false;
   let focused = false;
   const app = { innerHTML: "", addEventListener: (name, listener) => listeners.set(name, listener), querySelector: (selector) => selector === ".center-schedule-form" ? { scrollIntoView() { scrolled = true; } } : { focus() { focused = true; } } };
-  const dataRequest = async (path) => {
+  const dataRequest = async (path) => { if (Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0) return [];
     if (path.startsWith("center_students?")) return [{ child_id: "child-1" }];
     if (path.startsWith("children?")) return [{ id: "child-1", name: "Алия", age: 8 }];
     return [];
@@ -55,7 +55,7 @@ for (const persisted of [true, false]) test(`attendance reports ${persisted ? "s
   const app = { innerHTML: "", addEventListener: (name, listener) => listeners.set(name, listener), querySelector: () => ({ focus() {} }) };
   const item = { id: "session-1", child_id: "child-1", specialist_id: "staff", starts_at: new Date().toISOString(), duration_minutes: 45, topic: "Речь", status: "planned" };
   const writes = [];
-  const dataRequest = async (path, _session, options = {}) => {
+  const dataRequest = async (path, _session, options = {}) => { if (Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0) return [];
     if (options.method === "PATCH") { writes.push({ path, body: JSON.parse(options.body) }); if (persisted) item.status = "present"; return persisted ? [item] : []; }
     if (path.startsWith("center_students?")) return [{ child_id: "child-1", active: true }];
     if (path.startsWith("children?")) return [{ id: "child-1", name: "Алия", age: 8, diagnosis: "ЗРР" }];
@@ -75,7 +75,7 @@ for (const persisted of [true, false]) test(`attendance reports ${persisted ? "s
 test("family dashboard requests only family-visible recommendations and shows skill goals", async () => {
   const paths = [];
   const app = { innerHTML: "", querySelector: () => ({ addEventListener() {} }) };
-  const dataRequest = async (path) => {
+  const dataRequest = async (path) => { if (Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0) return [];
     paths.push(path);
     if (path.startsWith("children?")) return [{ id: "child", name: "Алия", age: 8 }];
     if (path.startsWith("center_skill_goals?")) return [{ skill_key: "communication", summary: "Просить о помощи словами", target_level: 2, status: "active" }];

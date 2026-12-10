@@ -45,5 +45,5 @@ test("specialist's header home link stays in the center workspace", async () => 
   globalThis.document = { documentElement: { lang: "ru" } };
   const app = { innerHTML: "", addEventListener() {}, querySelector: () => null };
   await renderCenterDashboard({ app, session: specialist, membership: { ...membership, full_name: "Specialist", center_name: "Qadam" }, dataRequest: async () => [] });
-  assert.match(app.innerHTML, /<header class="center-header"><a href="\/center"/);
+  assert.match(app.innerHTML, /<a href="\/center" class="center-workspace-brand"/);
 });

@@ -10,7 +10,8 @@ let browser;
 try {
   for (let i=0;i<50;i++) { try { if ((await fetch('http://localhost:3098/')).ok) break; } catch {} await setTimeout(100); }
   browser = await chromium.launch({ headless: true, ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
-  for (const language of ['kk','ru']) for (const width of [1440,375]) {
+  for (const language of (process.env.CHECK_LANGUAGE ? [process.env.CHECK_LANGUAGE] : ['kk','ru'])) for (const width of [1440,375]) {
+    console.log(`START parent ${language} ${width}`);
     const parent = '11111111-1111-4111-8111-111111111111';
     const child = '22222222-2222-4222-8222-222222222222';
     const db = { children: [{ id: child, parent_id: parent, name: 'Тест бала', age: 5, diagnosis: '', home_language: 'Қазақша', meaningful_words: '' }], skill_assessments: [], child_skill_levels: [], child_exercise_progress: [], daily_plans: [], exercise_attempts: [] };
@@ -101,4 +102,4 @@ try {
     await second.close(); await ctx.close();
     console.log(`PASS ${language} ${width}: family, 16 questions, plan, 3 results, second device, failed hydrate, changed account`);
   }
-} finally { await browser?.close(); server.kill(); }
+} catch (error) { console.error(error); process.exitCode = 1; } finally { await browser?.close(); server.kill(); }

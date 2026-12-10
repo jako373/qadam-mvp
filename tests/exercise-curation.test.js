@@ -53,7 +53,7 @@ test("specialist library offers curation filters without silently hiding unrevie
   globalThis.document = { documentElement: { lang: "ru" } };
   const listeners = new Map();
   const app = { innerHTML: "", addEventListener: (type, listener) => listeners.set(type, listener), querySelector: () => ({ focus() {} }) };
-  const dataRequest = async (path) => path === "rpc/active_exercises" ? items.map((content) => ({ content })) : [];
+  const dataRequest = async (path) => Number(new URLSearchParams(path.split("?")[1]).get("offset")) > 0 ? [] : path === "rpc/active_exercises" ? items.map((content) => ({ content })) : [];
   await renderCenterDashboard({ app, session: { user: { id: "staff" } }, membership: { center_id: "center", role: "specialist", full_name: "Маман" }, dataRequest });
   await listeners.get("click")({ target: { closest: () => ({ dataset: { view: "exercises" }, hasAttribute: (name) => name === "data-view" }) } });
   assert.match(app.innerHTML, /name="library_age"/);
