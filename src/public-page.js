@@ -39,16 +39,17 @@ export function renderPublicDemo({language='kk',view='center',present=false,note
 }
 
 const glyphs={
-  'Қ':['10001','10010','10100','11000','10100','10010','10001','00001'], 'К':['10001','10010','10100','11000','10100','10010','10001'],
   'А':['01110','10001','10001','11111','10001','10001','10001'], 'Д':['00110','01010','01010','01010','01010','11111','10001'],
-  'М':['10001','11011','10101','10101','10001','10001','10001'], 'Л':['00111','01001','01001','01001','01001','01001','10001'],
-  'Ғ':['11111','10000','10000','11100','10000','10000','10000'], 'Г':['11111','10000','10000','10000','10000','10000','10000'],
-  'Ш':['10101','10101','10101','10101','10101','10101','11111'], 'В':['11110','10001','10001','11110','10001','10001','11110'],
-  'П':['11111','10001','10001','10001','10001','10001','10001'], 'Е':['11111','10000','10000','11110','10000','10000','11111'],
-  'Р':['11110','10001','10001','11110','10000','10000','10000'], 'Ё':['01010','00000','11111','10000','11110','10000','11111'],
+  'М':['10001','11011','10101','10101','10001','10001','10001'], 'Г':['11111','10000','10000','10000','10000','10000','10000'],
+  'В':['11110','10001','10001','11110','10001','10001','11110'], 'Е':['11111','10000','10000','11110','10000','10000','11111'],
+  'Р':['11110','10001','10001','11110','10000','10000','10000'], 'Б':['11111','10000','10000','11110','10001','10001','11110'],
+  'І':['11111','00100','00100','00100','00100','00100','11111'], 'И':['10001','10011','10101','10101','11001','10001','10001'],
+  'Ы':['10001','10001','10001','11001','10101','10101','11001'], 'З':['01110','10001','00001','00110','00001','10001','01110'],
+  'С':['01111','10000','10000','10000','10000','10000','01111'], 'Я':['01111','10001','10001','01111','00101','01001','10001'],
+  'Т':['11111','00100','00100','00100','00100','00100','00100'],
 };
 export function renderDotWord(language='kk') {
-  const phrase=language==='ru'?'ШАГ ВПЕРЁД':'ҚАДАМ АЛҒА';
+  const phrase=language==='ru'?'РАЗВИВАЕМСЯ ВМЕСТЕ':'БІРГЕ ДАМИМЫЗ';
   const dots=[...phrase].flatMap((letter,i)=>(glyphs[letter]||[]).flatMap((row,y)=>[...row].flatMap((cell,x)=>cell==='1'?[`<circle cx="${i*24+x*4+3}" cy="${y*4+3}" r="1.25"/>`]:[]))).join('');
   return `<svg class="public-dot-word" data-dot-word viewBox="0 0 ${phrase.length*24} 34" role="img" aria-label="${phrase}"><title>${phrase}</title>${dots}</svg>`;
 }
@@ -66,7 +67,7 @@ export function renderPublicPage({language='kk',continueHref='/login',headerActi
   <section id="centers" class="public-section public-centers"><div class="public-section-heading" data-reveal><span class="public-eyebrow">${t.centers}</span><h2>${t.centerTitle}</h2><p>${t.centerText}</p></div><div class="public-feature-grid">${t.features.map(([title,text],i)=>`<article class="public-feature" data-reveal data-card-light><div class="public-feature-photo"><img src="${[landingImages.how,landingImages.progress,landingImages.trust][i]}" alt="${title}" width="1200" height="900" loading="lazy" decoding="async"></div><span class="public-feature-symbol" aria-hidden="true">${['<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v15H4zM8 3v4M16 3v4M4 10h16M8 14h3M8 17h6"/></svg>','<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 18l6-6 4 3 6-10M15 5h5v5"/></svg>','<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>'][i]}</span><h3>${title}</h3><p>${text}</p><a href="/login" class="public-text-link">${t.enter}<span aria-hidden="true">→</span></a></article>`).join('')}</div></section>
   <section id="families" class="public-section public-families"><div class="public-family-photo" data-reveal><img src="${landingImages.activity}" alt="${t.photoAlt}" width="1200" height="900" loading="lazy" decoding="async"><span class="public-photo-caption">${language==='ru'?'Вместе — шаг за шагом.':'Бірге — қадам сайын.'}</span></div><div class="public-family-copy" data-reveal><span class="public-eyebrow">${t.families}</span><h2>${t.familyTitle}</h2><p>${t.familyText}</p><a href="/register" class="public-primary">${t.familyAction}<span aria-hidden="true">↗</span></a><small>${t.familyHint}</small><a href="/login" class="public-text-link">${language==='ru'?'Уже есть доступ от центра? Войти':'Орталықтан кіру деректері бар ма? Кіру'} →</a></div></section>
   <section id="how-it-works" class="public-section public-how"><div class="public-section-heading" data-reveal><span class="public-eyebrow">${t.how}</span><h2>${t.stepTitle}</h2></div><ol class="public-steps">${t.steps.map(([title,text],i)=>`<li data-reveal><span class="public-step-number" aria-hidden="true">${i+1}</span><div><h3>${title}</h3><p>${text}</p></div></li>`).join('')}</ol></section>
-  <section class="public-dot-section" aria-label="${language==='ru'?'Каждый шаг важен':'Әр қадам маңызды'}">${renderDotWord(language)}</section>
+  <section class="public-dot-section" aria-label="${language==='ru'?'Развиваемся вместе':'Бірге дамимыз'}">${renderDotWord(language)}</section>
   <section class="public-section public-faq"><div data-reveal><span class="public-eyebrow">QADAM</span><h2>${t.faqTitle}</h2></div><div class="public-faq-items">${t.faq.map(([question,answer])=>`<details><summary>${question}<span aria-hidden="true">+</span></summary><p>${answer}</p></details>`).join('')}</div></section>
   <section class="public-final public-section" data-reveal><div><span class="public-eyebrow">${language==='ru'?'Продолжим?':'Жалғастырамыз ба?'}</span><h2>${t.finalTitle}</h2><p>${t.finalText}</p></div><img class="public-final-photo" src="${landingImages.cta}" alt="${t.photoAlt}" width="1200" height="900" loading="lazy" decoding="async"><a class="public-primary" href="${escape(href)}">${t.enter}<span aria-hidden="true">↗</span></a></section><div class="public-bottom-meta"><strong>QADAM</strong><span>${t.small}</span><button type="button" data-motion-toggle aria-pressed="false">${t.motion}</button></div><a class="public-context-cta public-primary" data-context-cta href="${escape(href)}" hidden>${t.enter}<span aria-hidden="true">↗</span></a></div>`;
 }
