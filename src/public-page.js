@@ -93,6 +93,8 @@ export function mountPublicDemo(root,language='kk',draft={}) {
   if(!root)return()=>{};
   const state=Object.assign(draft,{language,view:draft.view||'center',present:Boolean(draft.present),note:draft.note||'',step:['attendance','note','result'].includes(draft.step)?draft.step:'attendance'});
   const paint=()=>{root.innerHTML=renderPublicDemo(state);};
+  const takeControl=()=>{state.interacted=true;};
+  const controlEvents=['pointerdown','keydown','input','focusin'];
   const click=event=>{
     const next=event.target.closest('[data-demo-step]');
     if(next&&['attendance','note','result'].includes(next.dataset.demoStep)){state.step=next.dataset.demoStep;paint();root.querySelector('.public-demo-stages [data-demo-step="'+state.step+'"]').focus();}
@@ -102,7 +104,8 @@ export function mountPublicDemo(root,language='kk',draft={}) {
   };
   const input=event=>{if(event.target.matches('[data-demo-note]'))state.note=event.target.value;};
   const keydown=event=>{if(!event.target.matches('[role="tab"]')||!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();state.view=event.key==='Home'?'center':event.key==='End'?'family':event.target.dataset.demoTab==='center'?'family':'center';paint();root.querySelector(`[data-demo-tab="${state.view}"]`)?.focus();};
-  const auto=event=>{if(typeof event.detail?.present==='boolean'){state.present=event.detail.present;paint();}};
+  const auto=event=>{if(!state.interacted&&typeof event.detail?.present==='boolean'){state.present=event.detail.present;paint();}};
+  for(const type of controlEvents)root.addEventListener(type,takeControl,{once:true,capture:true});
   paint();root.addEventListener('click',click);root.addEventListener('input',input);root.addEventListener('keydown',keydown);root.addEventListener('qadam:demo-step',auto);
-  return()=>{root.removeEventListener('click',click);root.removeEventListener('input',input);root.removeEventListener('keydown',keydown);root.removeEventListener('qadam:demo-step',auto);};
+  return()=>{for(const type of controlEvents)root.removeEventListener(type,takeControl,{capture:true});root.removeEventListener('click',click);root.removeEventListener('input',input);root.removeEventListener('keydown',keydown);root.removeEventListener('qadam:demo-step',auto);};
 }

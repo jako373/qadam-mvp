@@ -35,8 +35,19 @@
 - Consumes: renderPublicPage({language,continueHref,headerActions}), existing landingImages and mountPublicMotion.
 - Produces: renderPublicDemo({language,view,present,note,step}) where step is attendance/note/result; mountPublicDemo retains draft.step and other existing draft fields.
 
-- [ ] Step 1: Add tests for one-action demo stages, invalid-step fallback and escaped note; update browser sequence to enter note stage, preserve note across stages/roles/languages, and require three illustrated parent cards.
-- [ ] Step 2: Run node --test tests/public-experience.test.js. Expected: new stage tests FAIL before implementation.
-- [ ] Step 3: Implement shorter bilingual copy, hero mini-cards, three SVG objects and compact stage-based demo in src/public-page.js. Remove the redundant prose bridge; preserve six photographs and FAQ.
-- [ ] Step 4: Style layout responsively in src/landing.css using current tokens. Run static/build/full tests, check-product-design and check-public-motion. Expected: all PASS, no overflow/writes/CSP errors.
-- [ ] Step 5: Capture Russian/Kazakh desktop and mobile screenshots, independently review, commit locally and hand off without publication.
+- [x] Step 1: Add tests for one-action demo stages, invalid-step fallback and escaped note; update browser sequence to enter note stage, preserve note across stages/roles/languages, and require three illustrated parent cards.
+- [x] Step 2: Run node --test tests/public-experience.test.js. Expected: new stage tests FAIL before implementation.
+- [x] Step 3: Implement shorter bilingual copy, hero mini-cards, three SVG objects and compact stage-based demo in src/public-page.js. Remove the redundant prose bridge; preserve six photographs and FAQ.
+- [x] Step 4: Style layout responsively in src/landing.css using current tokens. Run static/build/full tests, check-product-design and check-public-motion. Expected: all PASS, no overflow/writes/CSP errors.
+- [x] Step 5: Capture Russian/Kazakh desktop and mobile screenshots, independently review, commit locally and hand off without publication.
+
+## Final verification and decisions
+
+- Static checks, production build and all 177 tests passed. Full bilingual center/public/family/login browser matrix and public-motion suite passed; built HTML also verifies cards/illustrations without JavaScript.
+- Independent whole-branch review found autoplay could overwrite an explicit unmark after remount. Real browser language-switch test reproduced 0→1; a shared draft.interacted flag now rejects automatic changes after user interaction. Language switch plus timer expiry remains 0; preference reactivation and full suites pass.
+- Ruling: approved native execution in the existing local feature branch; no publication, push or merge is authorized. Cost if unsuitable: revise the local preview only.
+- Deferred minor: local source index.html no-JS fallback is older; dist/index.html is regenerated with new markup and tested. Cost: only the local no-JS fallback preview differs.
+- Ruling: Kazakh text lengths/layout checked, native editorial review not claimed; possible wording polish remains.
+- Ruling: keyboard/semantic labels checked, no screen-reader session claimed; announcement nuances remain unverified.
+- Ruling: live data isolation/production remain outside this local-only visual change; no center/auth/database behavior or backend writes were introduced.
+- Contract gate: lean native SVG/CSS and existing demo draft; no new dependencies or framework. Keep branch agent/landing-spacing for user review.
