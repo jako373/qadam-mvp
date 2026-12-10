@@ -153,6 +153,22 @@
 @keyframes damu-enter{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}
 @media(hover:hover){.center-page[data-center-brand="damu"] .center-logo-panel:hover .center-hero-logo{transform:translateY(-3px)}.center-page[data-center-brand="damu"] .center-nav-button:not(.is-active):hover{background:#ffffff20}}
 @media(max-width:760px){.center-page[data-center-brand="damu"] .center-sidebar{overflow:visible;gap:0}.center-page[data-center-brand="damu"] .center-logo-panel{display:flex;flex-direction:row;gap:14px;padding:12px 0 0;text-align:left;border-bottom:0}.center-page[data-center-brand="damu"] .center-logo-panel .center-hero-logo{width:76px;height:76px;flex:none;border-width:2px;border-radius:12px}.center-page[data-center-brand="damu"] .center-logo-panel strong{font-size:14px}.center-page[data-center-brand="damu"] .center-logo-panel small{font-size:10px}}
+.center-page[data-center-brand="damu"] .center-page-heading{position:relative;isolation:isolate;overflow:hidden;padding:24px;border:1px solid #b8e6d8;border-left:5px solid #009b85;border-radius:18px;background:linear-gradient(115deg,#fff 35%,#e1f7ed);box-shadow:0 8px 24px #006b6008}
+.center-page[data-center-brand="damu"] .center-page-heading>div{position:relative;z-index:1}
+.center-page[data-center-brand="damu"] .center-page-heading::before{content:"";position:absolute;pointer-events:none;right:12%;top:-100px;width:300px;height:300px;border:24px double #00bca522;border-radius:48% 52% 64% 36%;transform:rotate(-28deg)}
+.center-page[data-center-brand="damu"] .center-page-heading::after{content:"";position:absolute;pointer-events:none;right:29%;bottom:22px;width:9px;height:9px;border-radius:50%;background:#efb600;box-shadow:19px -8px #00aa90,38px -18px #008573;opacity:.75}
+.center-page[data-center-brand="damu"].center-entering .center-hero-logo{animation:damu-logo-glow 4600ms ease-in-out}
+.center-page[data-center-brand="damu"].center-entering .center-page-heading::before{animation:damu-speech-unfold 4400ms cubic-bezier(.2,.7,.2,1)}
+.center-page[data-center-brand="damu"].center-entering .center-page-heading::after{animation:damu-steps-arrive 3600ms ease-out}
+.center-page[data-center-brand="damu"].center-entering .center-daily-metrics>button,.center-page[data-center-brand="damu"].center-entering .center-today-grid>.center-card{animation:damu-card-arrive 700ms ease-out backwards}
+.center-page[data-center-brand="damu"].center-entering .center-daily-metrics>button:nth-child(2){animation-delay:120ms}
+.center-page[data-center-brand="damu"].center-entering .center-daily-metrics>button:nth-child(3){animation-delay:240ms}
+.center-page[data-center-brand="damu"].center-entering .center-today-grid>.center-card{animation-delay:300ms}
+@keyframes damu-logo-glow{0%,100%{transform:none}25%,65%{transform:translateY(-5px);box-shadow:0 0 0 6px #00c6a966,0 0 0 12px #f9c52955,0 16px 36px #003f3855}45%{transform:translateY(-2px);box-shadow:0 0 0 3px #00c6a933,0 0 0 7px #f9c52933,0 12px 30px #003f3838}}
+@keyframes damu-speech-unfold{from{transform:translateX(90px) rotate(38deg);opacity:.2}55%{transform:translateX(-12px) rotate(-35deg);opacity:1}to{transform:rotate(-28deg);opacity:1}}
+@keyframes damu-steps-arrive{from{transform:translate(-75px,15px);opacity:.1}65%{transform:translate(8px,-3px);opacity:1}to{transform:none;opacity:.75}}
+@keyframes damu-card-arrive{from{transform:translateY(18px);opacity:.65}to{transform:none;opacity:1}}
+@media(max-width:760px){.center-page[data-center-brand="damu"] .center-page-heading{padding:20px 16px}.center-page[data-center-brand="damu"] .center-page-heading::before{right:-150px}.center-page[data-center-brand="damu"] .center-page-heading::after{right:25px;bottom:26px}}
 @media(prefers-reduced-motion:reduce){.center-page[data-center-brand="damu"] *{animation:none!important;transition:none!important}}
 @media(max-width:960px){
 .center-plan-grid,.family-plan-grid{grid-template-columns:1fr}
