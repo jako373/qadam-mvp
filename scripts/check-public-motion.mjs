@@ -15,7 +15,7 @@ try{
   await page.screenshot({path:'outputs/qadam-redesign/public-intro.png',fullPage:false});
   await page.locator('[data-intro-skip]').click();assert.equal(await page.locator('.qadam-intro').count(),0);assert.equal(await page.locator('body>[inert]').count(),0);
   await page.reload();await page.waitForLoadState('networkidle');assert.equal(await page.locator('.qadam-intro').count(),0,'intro is session-only');
-  await page.locator('[data-demo-note]').fill('user-controlled note');await page.waitForTimeout(5000);assert.equal(await page.locator('.public-demo-progress').getAttribute('aria-valuenow'),'0','interaction stops autoplay');
+  await page.locator('.public-demo-stages [data-demo-step="note"]').click();await page.locator('[data-demo-note]').fill('user-controlled note');await page.waitForTimeout(5000);assert.equal(await page.locator('.public-demo-progress').getAttribute('aria-valuenow'),'0','interaction stops autoplay');
   await page.locator('[data-motion-toggle]').click();assert.equal(await page.locator('[data-public-page]').evaluate(el=>el.classList.contains('is-motion')),false);assert.equal(await page.locator('[data-dot-word] animate').count(),0);assert.equal(await page.locator('[data-demo-note]').inputValue(),'user-controlled note');
   await page.reload();await page.waitForLoadState('networkidle');assert.equal(await page.locator('[data-motion-toggle]').getAttribute('aria-pressed'),'true','motion preference persists');
   assert.deepEqual(errors,[]);console.log('PASS motion: skip, focus/inert restore, session-only, autoplay cancellation, preference, static SVG');await context.close();
