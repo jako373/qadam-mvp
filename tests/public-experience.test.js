@@ -12,6 +12,7 @@ test('public page explains real center and family workflows in both languages', 
     assert.ok(html.includes('data-public-demo'));
     assert.ok(html.includes(language==='ru'?'Демонстрация':'Демонстрация'));
     assert.ok(!html.includes('120 упражнений'));
+    assert.ok(html.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').length<=3100,'public copy stays concise instead of rebuilding the prose-heavy page');
   }
   assert.ok(!renderPublicPage({continueHref:'javascript:alert(1)'}).includes('javascript:'));
 });
@@ -21,6 +22,24 @@ test('public demo marks examples and escapes the locally typed family note', () 
   assert.ok(!html.includes('<script>test'));
   assert.ok(html.includes('role="tablist"'));
   assert.ok(html.includes('aria-selected="true"'));
+});
+
+test('demo stages expose one current action and safely preserve note content', () => {
+  for (const language of ['ru','kk']) {
+    const attendance=renderPublicDemo({language});
+    assert.ok(attendance.includes('data-demo-step="note"'));
+    assert.ok(attendance.includes('data-demo-attendance'));
+    assert.ok(!attendance.includes('data-demo-note'));
+    const note=renderPublicDemo({language,step:'note',present:true,note:'<img src=x onerror=alert(1)>'});
+    assert.ok(note.includes('data-demo-note'));
+    assert.ok(!note.includes('data-demo-attendance'));
+    assert.ok(note.includes('&lt;img src=x onerror=alert(1)&gt;'));
+    const result=renderPublicDemo({language,step:'result',present:true});
+    assert.ok(result.includes('aria-valuenow="1"'));
+    assert.ok(!result.includes('data-demo-note'));
+    assert.ok(!result.includes('data-demo-attendance'));
+    assert.ok(renderPublicDemo({language,step:'unknown'}).includes('data-demo-attendance'));
+  }
 });
 test('dot phrase renders every letter of both approved taglines', () => {
   for (const [language, phrase] of [['kk', 'БІРГЕ ДАМИМЫЗ'], ['ru', 'РАЗВИВАЕМСЯ ВМЕСТЕ']]) {
