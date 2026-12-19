@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const authSource = readFileSync(new URL("../src/auth-entry.js", import.meta.url), "utf8");
+const clientSource = readFileSync(new URL("../src/lib/auth-client.js", import.meta.url), "utf8");
 const authStyles = readFileSync(new URL("../src/auth.css", import.meta.url), "utf8");
 
 test("password fields expose an accessible visibility toggle", () => {
@@ -24,7 +25,7 @@ test("parent login offers a distinct child-IIN path without exposing the interna
   assert.match(authSource, /data-login-method="email" aria-pressed="true"/);
   assert.match(authSource, /data-login-method="iin" aria-pressed="false"/);
   assert.match(authSource, /identifier\.pattern = iin \? "\[0-9\]\{12\}"/);
-  assert.match(authSource, /action: "login", iin: email, password/);
+  assert.match(clientSource, /action: "login", iin: email, password/);
   assert.match(authSource, /login-identifier-hint/);
   assert.match(authStyles, /\.auth-login-method button\[aria-pressed="true"\]/);
 });

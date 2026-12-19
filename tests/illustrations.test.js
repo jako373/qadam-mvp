@@ -7,7 +7,9 @@ import {
   renderExerciseIllustration,
 } from "../src/exercise-illustrations.js";
 
-const adaptiveSource = readFileSync(new URL("../src/adaptive-flow.js", import.meta.url), "utf8");
+const adaptiveSource = ["daily", "library"].map(name =>
+  readFileSync(new URL(`../src/practice/${name}.js`, import.meta.url), "utf8")
+).join("\n");
 
 describe("exercise illustrations", () => {
   it("renders an accessible illustration for every active exercise", () => {

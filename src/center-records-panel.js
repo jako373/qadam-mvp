@@ -1,6 +1,7 @@
+import { escapeHtml as escape } from "./lib/html.js";
+import { centerDay as localDay, centerClock as localClock } from "./lib/center-workspace.js";
 import { attendanceSummary, childAge } from "./lib/center-records.js";
 
-const escape = (value = "") => String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
 const copy = {
   ru: {
     profile: "Профиль", parent: "Родитель / представитель", birth: "Дата рождения", missingBirth: "Дата рождения не указана", missingParent: "Контакт пока не указан", save: "Сохранить", call: "Позвонить", whatsapp: "WhatsApp", familyAccount: "Связанный семейный аккаунт сохранён отдельно от контакта", attendance: "Посещаемость", attended: "Посещено занятий", days: "Дней посещения", absent: "Пропусков", cancelled: "Отмен", last: "Последнее посещение", none: "Нет", from: "С", to: "По", filter: "Показать", previous: "Предыдущий месяц", next: "Следующий месяц", planned: "Запланировано", present: "Присутствовал", absentStatus: "Отсутствовал", cancelledStatus: "Отменено", unmarked: "Не отмечено", noSessions: "За этот период занятий нет", tuition: "Оплата обучения центру", unset: "Не задано", unpaid: "Не оплачено", partial: "Частично оплачено", paid: "Оплачено", charged: "Начислено", received: "Оплачено", due: "Остаток", overpaid: "Переплата", addCharge: "Добавить начисление", service: "Услуга", amount: "Сумма, ₸", addPayment: "Записать оплату или исправление", charge: "Начисление", payment: "Оплата", correction: "Исправление", refund: "Возврат", date: "Дата", method: "Способ", note: "Внутренний комментарий", record: "Записать", noCharge: "Начислений ещё нет", history: "История записей", pause: "Приостановить обучение", resume: "Возобновить обучение", pauseFrom: "С даты", cancelFuture: "Отменить будущие запланированные занятия", future: "Будущих занятий", paidPeriod: "Посещений за оплачиваемый период до остановки", paused: "Обучение приостановлено", active: "Обучение активно", selectPeriod: "Период",
@@ -14,8 +15,6 @@ const months = {
   kk: ["Қаңтар", "Ақпан", "Наурыз", "Сәуір", "Мамыр", "Маусым", "Шілде", "Тамыз", "Қыркүйек", "Қазан", "Қараша", "Желтоқсан"],
 };
 const money = (value, language) => `${new Intl.NumberFormat(language === "kk" ? "kk-KZ" : "ru-RU").format(Number(value || 0))} ₸`;
-const localDay = (value) => new Intl.DateTimeFormat("sv-SE", { timeZone: "Asia/Qyzylorda", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(value));
-const localClock = (value, language) => new Intl.DateTimeFormat(language === "kk" ? "kk-KZ" : "ru-RU", { timeZone: "Asia/Qyzylorda", hour: "2-digit", minute: "2-digit" }).format(new Date(value));
 
 export function renderCenterChildRecords({ child, guardian, sessions = [], tuition = [], paymentStatus = null, paymentMonth = "", charges = [], paymentEvents = [], enrollmentEvents = [], admin = false, language = "ru", month, from = "", to = "", selectedPeriodId = "", pauseDate = "", memberName = () => "—", today, userId = "", section = "all" }) {
   const t = copy[language] || copy.ru;
