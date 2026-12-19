@@ -1,3 +1,4 @@
+import { escapeHtml } from "./lib/html.js";
 import { isCenterPracticeRoute } from "./lib/workspace-routes.js";
 import {
   ageOptions,
@@ -8,9 +9,6 @@ import {
 } from "./data/app-data.js";
 import { renderPublicPage, mountPublicDemo } from "./public-page.js";
 import { mountPublicMotion } from "./public-motion.js";
-let stopPublicMotion = () => {};
-const publicDemoDraft = {};
-let stopPublicDemo = () => {};
 import { adaptiveUi } from "./data/adaptive-ui.js";
 import {
   applyLibraryFilters,
@@ -22,21 +20,15 @@ import {
 } from "./adaptive-flow.js";
 import { loadState, resetState, saveState } from "./storage.js";
 
+let stopPublicMotion = () => {};
+const publicDemoDraft = {};
+let stopPublicDemo = () => {};
 let state = loadState();
 
 const app = document.getElementById("app");
 
 function t() {
   return appUi[state.language];
-}
-
-function escapeHtml(value = "") {
-  return String(value)
-    .replaceAll("&", "&amp;")
-    .replaceAll("<", "&lt;")
-    .replaceAll(">", "&gt;")
-    .replaceAll('"', "&quot;")
-    .replaceAll("'", "&#039;");
 }
 
 function icon(name, className = "button-icon") {

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const clientSource = readFileSync(new URL("../src/auth-entry.js", import.meta.url), "utf8");
+const clientSource = readFileSync(new URL("../src/admin-dashboard.js", import.meta.url), "utf8");
 const functionSource = readFileSync(new URL("../supabase/functions/qadam-admin-delete-user/index.ts", import.meta.url), "utf8");
 
 test("superadmin CRM requires the user's email before account deletion", () => {

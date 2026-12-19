@@ -4,6 +4,19 @@ export function centerDay(value) {
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? dayFormatter.format(date) : '';
 }
+export function centerToday() {
+  return centerDay(new Date());
+}
+
+const clocks = {
+  ru: new Intl.DateTimeFormat("ru-RU", { timeZone: "Asia/Qyzylorda", hour: "2-digit", minute: "2-digit" }),
+  kk: new Intl.DateTimeFormat("kk-KZ", { timeZone: "Asia/Qyzylorda", hour: "2-digit", minute: "2-digit" }),
+};
+
+export function centerClock(value, language) {
+  return clocks[language === "kk" ? "kk" : "ru"].format(new Date(value));
+}
+
 export function centerDateTimeInput(value) {
   const date = new Date(value);
   if (!Number.isFinite(date.getTime())) return '';

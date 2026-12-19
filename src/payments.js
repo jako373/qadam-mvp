@@ -1,10 +1,8 @@
+import { escapeHtml } from "./lib/html.js";
+
 const MAX_FILE_SIZE = 10 * 1024 * 1024;
 const MIME_TYPES = new Set(["application/pdf", "image/jpeg", "image/png", "image/webp"]);
 const KASPI_PAY_URL = "https://pay.kaspi.kz/pay/t51uofa4";
-
-function escapeHtml(value = "") {
-  return String(value).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&#039;");
-}
 
 export function isAllowedKaspiReceiptUrl(value) {
   try {

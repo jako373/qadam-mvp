@@ -2,14 +2,15 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
-const flowSource = readFileSync(new URL("../src/adaptive-flow.js", import.meta.url), "utf8");
+const daily = readFileSync(new URL("../src/practice/daily.js", import.meta.url), "utf8");
+const library = readFileSync(new URL("../src/practice/library.js", import.meta.url), "utf8");
 const appSource = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
 const stylesSource = readFileSync(new URL("../src/styles.css", import.meta.url), "utf8");
 
 test("daily exercises keep the primary action before optional guidance", () => {
-  const start = flowSource.indexOf("function renderDailyExercise");
-  const end = flowSource.indexOf("function renderDailyResult");
-  const dailySource = flowSource.slice(start, end);
+  const start = daily.indexOf("function renderDailyExercise");
+  const end = daily.indexOf("function renderDailyResult");
+  const dailySource = daily.slice(start, end);
 
   assert.match(dailySource, /<details class="lesson-disclosure lesson-prep-disclosure">/);
   assert.doesNotMatch(dailySource, /lesson-disclosure lesson-preparation/);
@@ -19,9 +20,9 @@ test("daily exercises keep the primary action before optional guidance", () => {
 });
 
 test("exercise details hide secondary explanations until requested", () => {
-  const start = flowSource.indexOf("function renderExerciseDetail");
-  const end = flowSource.indexOf("function renderAdaptiveProgress");
-  const detailSource = flowSource.slice(start, end);
+  const start = library.indexOf("function renderExerciseDetail");
+  const end = library.indexOf("function handleLibraryClick");
+  const detailSource = library.slice(start, end);
 
   assert.match(detailSource, /<section class="lesson-support detail-notes"/);
   assert.match(detailSource, /<details class="lesson-disclosure">/);

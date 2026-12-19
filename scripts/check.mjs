@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const sourceRoots = ["src", "scripts", "tests"];
 const failures = [];
+const clientSources = [];
 
 async function collectJavaScript(directory) {
   const files = [];
@@ -20,6 +21,7 @@ async function collectJavaScript(directory) {
 for (const sourceRoot of sourceRoots) {
   if (!(await exists(join(root, sourceRoot)))) continue;
   for (const filePath of await collectJavaScript(join(root, sourceRoot))) {
+    if (sourceRoot === "src") clientSources.push(await readFile(filePath, "utf8"));
     const result = spawnSync(process.execPath, ["--check", filePath], { encoding: "utf8" });
     if (result.status !== 0) failures.push(`${relative(root, filePath)}: ${result.stderr.trim()}`);
   }
@@ -28,7 +30,7 @@ for (const sourceRoot of sourceRoots) {
 const index = await readFile(join(root, "index.html"), "utf8");
 const app = await readFile(join(root, "src", "app.js"), "utf8");
 const authEntry = await readFile(join(root, "src", "auth-entry.js"), "utf8");
-const adaptiveFlow = await readFile(join(root, "src", "adaptive-flow.js"), "utf8");
+const client = clientSources.join("\n");
 const styles = await readFile(join(root, "src", "styles.css"), "utf8");
 const build = await readFile(join(root, "scripts", "build.mjs"), "utf8");
 const readme = await readFile(join(root, "README.md"), "utf8");
@@ -46,10 +48,10 @@ if (!index.includes('href="/src/auth.css"')) failures.push("index.html must load
 if (!index.includes('src="/public/vendor/lucide.min.js"')) failures.push("index.html must load the local Lucide bundle");
 if (!/import\("\.\/app\.js(?:\?[^\"]+)?"\)/.test(authEntry)) failures.push("auth entry must load the application on non-auth routes");
 if (!app.includes("globalThis.lucide.createIcons")) failures.push("app.js must mount Lucide icons after rendering");
-if (/raw\.githubusercontent\.com|qadam-initial-app|exercise-bank/.test(index + app + authEntry)) failures.push("production code must not load a remote or retired application version");
-if (/\sstyle=/.test(app + adaptiveFlow + authEntry)) failures.push("inline style attributes are blocked by the production Content Security Policy");
+if (/raw\.githubusercontent\.com|qadam-initial-app|exercise-bank/.test(index + client)) failures.push("production code must not load a remote or retired application version");
+if (/\sstyle=/.test(client)) failures.push("inline style attributes are blocked by the production Content Security Policy");
 if (/font-size:\s*clamp\(/.test(styles)) failures.push("font sizes must not scale continuously with viewport width");
-if (/lesson\/(?:lesson|[0-9])|assessment\/lesson|legacyLessons|loadTimers/.test(app + adaptiveFlow + build)) failures.push("retired guided-lesson runtime code must not return");
+if (/lesson\/(?:lesson|[0-9])|assessment\/lesson|legacyLessons|loadTimers/.test(client + build)) failures.push("retired guided-lesson runtime code must not return");
 for (const retiredFile of [join(root, "src", "data.js"), join(root, "src", "pathway.js")]) {
   if (await exists(retiredFile)) failures.push(`${relative(root, retiredFile)} is retired and must stay removed`);
 }

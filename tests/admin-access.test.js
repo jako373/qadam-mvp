@@ -4,6 +4,8 @@ import { describe, it } from "node:test";
 
 const appSource = readFileSync(new URL("../src/app.js", import.meta.url), "utf8");
 const authSource = readFileSync(new URL("../src/auth-entry.js", import.meta.url), "utf8");
+const adminSource = readFileSync(new URL("../src/admin-dashboard.js", import.meta.url), "utf8");
+
 describe("superadmin navigation in center mode", () => {
   it("uses a real home link on onboarding and assessment screens", () => {
     assert.match(appSource, /class="utility-home" href="\/"/);
@@ -11,8 +13,8 @@ describe("superadmin navigation in center mode", () => {
   });
 
   it("shows a direct parent cabinet link in the CRM", () => {
-    assert.match(authSource, />Кабинет родителя<\/a>/);
-    assert.match(authSource, /href="\$\{userDestination\(\)\}"/);
+    assert.match(adminSource, />Кабинет родителя<\/a>/);
+    assert.match(adminSource, /href="\$\{userDestination\(\)\}"/);
   });
 
   it("shows a direct superadmin cabinet button in the parent interface", () => {
@@ -24,7 +26,7 @@ describe("superadmin navigation in center mode", () => {
   });
 
   it("routes the superadmin to the center and hides access periods", () => {
-    assert.match(authSource, /href="\/center"/);
-    assert.doesNotMatch(authSource, /option value="month"/);
+    assert.match(adminSource, /href="\/center"/);
+    assert.doesNotMatch(adminSource, /option value="month"/);
   });
 });
